@@ -436,7 +436,7 @@ function renderHome(){
 function homeMap(fig){
   fig.innerHTML='<svg viewBox="0 0 760 210" role="img" aria-label="Course map: supervised learning, randomized optimization, unsupervised learning, reinforcement learning">'+
   '<defs><marker id="hmA" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" class="fm"/></marker></defs>'+
-  [['Supervised','Learn a function from labeled examples','x → y',20],['Optimization','Search for the best answer without gradients','max f(x)',210],['Unsupervised','Find structure in unlabeled data','x → groups',400],['Reinforcement','Learn to act from rewards','s → a',590]].map(([t,d,s,x],i)=>
+  [['Supervised','Learn a function from labeled examples','x → y',20],['Optimization & uncertainty','Search, optimizers, information and probability','max f(x)',210],['Unsupervised','Find structure in unlabeled data','x → groups',400],['Reinforcement','Learn to act from rewards','s → a',590]].map(([t,d,s,x],i)=>
    '<rect x="'+x+'" y="30" width="150" height="140" rx="10" class="'+(i%2?'bxs':'bx')+'"/><text x="'+(x+14)+'" y="58" class="tm">UNIT '+(i+1)+'</text><text x="'+(x+14)+'" y="82" class="tb">'+t+'</text><foreignObject x="'+(x+10)+'" y="92" width="132" height="54"><div xmlns="http://www.w3.org/1999/xhtml" style="font:12.5px/1.35 var(--f-body);color:var(--muted)">'+d+'</div></foreignObject><text x="'+(x+14)+'" y="158" class="ta" style="font-family:var(--f-mono)">'+s+'</text>'+(i<3?'<line x1="'+(x+152)+'" y1="100" x2="'+(x+186)+'" y2="100" class="ln" marker-end="url(#hmA)"/>':'')).join('')+
   '</svg><figcaption>The course moves from learning with a teacher (labels), to searching, to learning with no teacher, to learning from consequences.</figcaption>';
 }
@@ -3216,6 +3216,467 @@ render(body){const box=h('div'); body.appendChild(box); let total=0;
 
 /* order the review pages */
 (function(){const order=['connections','formulas','practice-exam','review-mistakes','glossary']; const rest=LESSONS.filter(l=>l.mod!=='review'); const rev=order.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean); LESSONS.length=0; rest.concat(rev).forEach(l=>LESSONS.push(l))})();
+/* ===================== v4: shared styles + multi-answer engine + clustering kit ===================== */
+(function(){const s=document.createElement('style'); s.textContent=`
+.prob{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:18px 20px;margin:18px 0}
+.prob > .pn{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prob > h3{margin-top:.25rem}
+.prob .stmt{max-width:70ch}
+.prob .stmt p{margin:.45rem 0}
+details.sol{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+details.sol > summary{cursor:pointer;font-weight:600;color:var(--accent);list-style:none;display:inline-flex;align-items:center;gap:8px}
+details.sol > summary::-webkit-details-marker{display:none}
+details.sol > summary::before{content:"▸";font-size:.8rem;transition:transform .15s}
+details.sol[open] > summary::before{transform:rotate(90deg)}
+details.sol > summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.sol-body{margin-top:8px}
+.sol-body > p,.sol-body > ul,.sol-body > ol{max-width:70ch}
+.ans{display:inline-block;font-family:var(--f-mono);font-size:.8rem;padding:2px 8px;border-radius:99px;background:var(--good-soft);color:var(--good);font-weight:600}
+.ms-opts{display:flex;flex-direction:column;gap:6px}
+.ms-opt{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;text-align:left;font:400 .95rem/1.45 var(--f-body);padding:9px 12px;border-radius:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;width:100%}
+.ms-opt:hover:not(:disabled){border-color:var(--accent)}
+.ms-opt .bx{width:18px;height:18px;margin-top:2px;border:1.5px solid var(--muted);border-radius:4px;display:grid;place-items:center;font-size:12px;line-height:1;color:transparent}
+.ms-opt[aria-pressed="true"] .bx{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.ms-opt:disabled{cursor:default}
+.ms-opt.right{background:var(--good-soft);border-color:var(--good)}
+.ms-opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.ms-opt.missed{border:1.5px dashed var(--good)}
+.ms-opt .why2{display:block;font-size:.86rem;color:var(--muted);margin-top:4px}
+.ms-opt .vt{font-family:var(--f-mono);font-size:.7rem;font-weight:600;margin-right:6px}
+.ms-opt .vt.yes{color:var(--good)} .ms-opt .vt.no{color:var(--bad)}
+.mini{display:grid;gap:10px}
+.mini.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mini.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mini figure{margin:0;min-width:0}
+.mini figure canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.mini figcaption{font-size:.78rem;color:var(--muted);margin-top:4px;line-height:1.35}
+@media (max-width:620px){.mini.c3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gridv{display:grid;grid-template-columns:repeat(3,64px);gap:4px;margin:8px 0}
+.gridv div{height:56px;border-radius:6px;background:var(--sunk);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:.95rem;font-variant-numeric:tabular-nums}
+.gridv div small{font-size:.66rem;color:var(--muted)}
+.gridv div.g{background:var(--good-soft)}
+.nash td.ne{background:var(--accent-soft);font-weight:700}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--sunk);color:var(--muted);margin-right:4px}
+.pill.warn{background:var(--bad-soft);color:var(--bad)}
+.ps-score{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:14px 0}
+@media (max-width:920px){.ps-score{top:calc(env(safe-area-inset-top,0px) + 58px)}}
+`; document.head.appendChild(s)})();
+
+if(!Store.d.ms) Store.d.ms={};
+/* items: [{q, opts:[[text,isTrue,why]], note, tag}] */
+function renderMulti(host,items,key,opts={}){
+  items.forEach((it,i)=>{
+    const id=key+'#'+i; const card=h('div',{class:'q'});
+    card.innerHTML='<div class="qn">'+(opts.prefix||'QUESTION ')+(i+1)+(it.tag?' · '+it.tag:'')+' · SELECT ALL THAT APPLY</div><div class="qt">'+it.q+'</div>';
+    const box=h('div',{class:'ms-opts'}); const sel=new Set();
+    const bs=it.opts.map(([t],j)=>{const b=h('button',{type:'button',class:'ms-opt','aria-pressed':'false',id:CUR+'-m'+(++UID)},'<span class="bx">✓</span><span class="tx">'+t+'</span>');
+      b.addEventListener('click',()=>{if(sel.has(j)) sel.delete(j); else sel.add(j); b.setAttribute('aria-pressed',sel.has(j)?'true':'false')}); box.appendChild(b); return b});
+    card.appendChild(box);
+    const r=h('div',{class:'row',style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'}); card.appendChild(r);
+    const res=h('div',{class:'why',hidden:''}); card.appendChild(res);
+    function reveal(mark){let good=0;
+      it.opts.forEach(([t,ok,why],j)=>{const b=bs[j]; b.disabled=true; const chosen=sel.has(j);
+        if(mark){ if(chosen&&ok) b.classList.add('right'); else if(chosen&&!ok) b.classList.add('wrong'); else if(!chosen&&ok) b.classList.add('missed') } else if(ok) b.classList.add('right');
+        if((chosen===!!ok)) good++;
+        $('.tx',b).innerHTML='<span class="vt '+(ok?'yes':'no')+'">'+(ok?'TRUE':'FALSE')+'</span>'+t+'<span class="why2">'+why+'</span>'});
+      const all=good===it.opts.length;
+      res.hidden=false; res.innerHTML=(mark?(all?'<b class="ok">All correct.</b> ':'<b class="no">'+good+' of '+it.opts.length+' options judged correctly.</b> Dashed green = true options you missed. '):'<b>Answer shown.</b> ')+(it.note||'');
+      if(mark){Store.d.ms[id]=all?1:0; Store.save(); opts.onAnswer&&opts.onAnswer(all)}
+      chk.disabled=true; shw.disabled=true}
+    const chk=btn(r,'Check my selection',()=>reveal(true),'pri sm'); const shw=btn(r,'Show answers',()=>reveal(false),'sm');
+    host.appendChild(card);
+  });
+}
+function probCard(host,o){const d=h('section',{class:'prob',id:o.id||null}); d.innerHTML='<div class="pn">'+o.num+'</div><h3>'+o.title+'</h3><div class="stmt">'+o.stmt+'</div>'+(o.sol?'<details class="sol"><summary>Show full solution</summary><div class="sol-body">'+o.sol+'</div></details>':''); host.appendChild(d); return d}
+
+/* ---- clustering kit (2D points {x,y}) ---- */
+function agglo(P,k,link){const n=P.length; let C=P.map((_,i)=>[i]); const D=P.map(a=>P.map(b=>Math.hypot(a.x-b.x,a.y-b.y)));
+  const cd=(A,B)=>{let v=link==='single'?Infinity:link==='complete'?-Infinity:0; for(const i of A) for(const j of B){const d=D[i][j]; if(link==='single') v=Math.min(v,d); else if(link==='complete') v=Math.max(v,d); else v+=d} return link==='average'?v/(A.length*B.length):v};
+  while(C.length>k){let bi=0,bj=1,bd=Infinity; for(let i=0;i<C.length;i++) for(let j=i+1;j<C.length;j++){const d=cd(C[i],C[j]); if(d<bd){bd=d;bi=i;bj=j}} C[bi]=C[bi].concat(C[bj]); C.splice(bj,1)}
+  const lab=new Array(n); C.forEach((c,ci)=>c.forEach(i=>lab[i]=ci)); return lab}
+function kmeans2(P,k,seed,restarts=10){const r=rng(seed); let best=null;
+  for(let t=0;t<restarts;t++){let cen=[]; const f=P[Math.floor(r()*P.length)]; cen.push({x:f.x,y:f.y});
+    while(cen.length<k){const d2=P.map(p=>Math.min(...cen.map(c=>(p.x-c.x)**2+(p.y-c.y)**2))); let s=d2.reduce((a,b)=>a+b,0)*r(); let i=0; while(s>d2[i]&&i<P.length-1){s-=d2[i];i++} cen.push({x:P[i].x,y:P[i].y})}
+    let lab=[]; for(let it=0;it<100;it++){const nl=P.map(p=>{let b=0,bd=1e9; cen.forEach((c,j)=>{const d=(p.x-c.x)**2+(p.y-c.y)**2; if(d<bd){bd=d;b=j}}); return b}); const same=nl.every((v,i)=>v===lab[i]); lab=nl; cen=cen.map((c,j)=>{const m=P.filter((_,i)=>lab[i]===j); return m.length?{x:m.reduce((s,p)=>s+p.x,0)/m.length,y:m.reduce((s,p)=>s+p.y,0)/m.length}:c}); if(same) break}
+    const E=P.reduce((s,p,i)=>s+(p.x-cen[lab[i]].x)**2+(p.y-cen[lab[i]].y)**2,0); if(!best||E<best.E) best={E,lab,cen}}
+  return best.lab}
+function gmm2(P,k,seed,restarts=16){const r=rng(seed); let best=null; const n=P.length;
+  const pdf=(p,m,S)=>{const a=S[0],b=S[1],c=S[2]; const det=a*c-b*b; const dx=p.x-m.x,dy=p.y-m.y; const q=(c*dx*dx-2*b*dx*dy+a*dy*dy)/det; return Math.exp(-q/2)/(2*Math.PI*Math.sqrt(det))};
+  for(let t=0;t<restarts;t++){let mu=[],S=[],pi=[];
+    if(t%2===0){const init=kmeans2(P,k,Math.floor(r()*1e6),1); for(let j=0;j<k;j++){const m=P.filter((_,i)=>init[i]===j); const mx=m.reduce((s,p)=>s+p.x,0)/m.length,my=m.reduce((s,p)=>s+p.y,0)/m.length; mu.push({x:mx,y:my}); S.push([.01,0,.01]); pi.push(1/k)}}
+    else {for(let j=0;j<k;j++){const p=P[Math.floor(r()*P.length)]; mu.push({x:p.x,y:p.y}); const a=.005+.05*r(),c=.005+.05*r(); S.push([a,(r()-.5)*Math.sqrt(a*c),c]); pi.push(1/k)}}
+    let R,ll=-Infinity;
+    for(let it=0;it<200;it++){let L=0; R=P.map(p=>{const v=mu.map((m,j)=>pi[j]*pdf(p,m,S[j])); const s=v.reduce((a,b)=>a+b,0)||1e-300; L+=Math.log(s); return v.map(x=>x/s)});
+      for(let j=0;j<k;j++){const Nj=R.reduce((s,rr)=>s+rr[j],0)||1e-9; const mx=R.reduce((s,rr,i)=>s+rr[j]*P[i].x,0)/Nj, my=R.reduce((s,rr,i)=>s+rr[j]*P[i].y,0)/Nj; let a=0,b=0,c=0; R.forEach((rr,i)=>{const dx=P[i].x-mx,dy=P[i].y-my; a+=rr[j]*dx*dx; b+=rr[j]*dx*dy; c+=rr[j]*dy*dy}); mu[j]={x:mx,y:my}; S[j]=[a/Nj+1e-4,b/Nj,c/Nj+1e-4]; pi[j]=Nj/n}
+      if(Math.abs(L-ll)<1e-6) break; ll=L}
+    if(!best||ll>best.ll) best={ll,lab:R.map(rr=>rr.indexOf(Math.max(...rr))),mu,S}}
+  return best}
+function agree2(lab,truth){let a=0; lab.forEach((v,i)=>{if(v===truth[i]) a++}); return Math.max(a,lab.length-a)/lab.length}
+function miniCanvas(fig,W,H){const c=canvas(fig,W,H); return c}
+function drawLab(c,P,lab,opt={}){const {ctx,W,H}=c; paper(ctx,W,H,20); const cols=[css('c1'),css('c2'),css('c3'),css('c4')];
+  if(opt.gmm){opt.gmm.mu.forEach((m,j)=>{const [a,b,cc]=opt.gmm.S[j]; const tr=a+cc, det=a*cc-b*b, l1=tr/2+Math.sqrt(Math.max(0,tr*tr/4-det)), l2=tr/2-Math.sqrt(Math.max(0,tr*tr/4-det)); const ang=Math.atan2(l1-a,b||1e-9); ctx.strokeStyle=rgba(cols[j],0.7); ctx.lineWidth=1.4; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.ellipse(m.x*W,m.y*H,2*Math.sqrt(l1)*W,2*Math.sqrt(Math.max(l2,1e-6))*H,Math.abs(b)<1e-9?(a>=cc?0:Math.PI/2):ang,0,7); ctx.stroke(); ctx.setLineDash([])})}
+  P.forEach((p,i)=>{ctx.fillStyle=cols[lab[i]%4]; ctx.strokeStyle=css('surface'); ctx.lineWidth=1; ctx.beginPath(); if(lab[i]%2) ctx.rect(p.x*W-3.4,p.y*H-3.4,6.8,6.8); else ctx.arc(p.x*W,p.y*H,3.6,0,7); ctx.fill(); ctx.stroke()})}
+
+/* ===================== v4: NEW LESSONS ===================== */
+
+/* ---------- Deconstructing AdamW ---------- */
+L({id:'adamw',mod:'ro',title:'Deconstructing AdamW',mins:35,tags:['Adam','bias correction','weight decay vs L2'],
+lede:'Adam is the default optimizer for neural networks, and AdamW is the fix almost everyone now uses. The fix is one line, but understanding why it matters requires taking Adam apart piece by piece.',
+goals:['Write the Adam update from memory and explain each of its pieces','Derive why the moment estimates need bias correction','Show that L2 regularization and weight decay are the same for SGD but different for Adam','State the AdamW update and why decoupling makes weight decay behave consistently'],
+html:`
+<h2>Building Adam one piece at a time</h2>
+<p>Start from plain stochastic gradient descent, θ ← θ − η g, where g = ∇L(θ) on a mini-batch. Adam adds two running averages and one correction:</p>
+<div class="tbl"><table><tr><th>Piece</th><th>Update</th><th>What it does</th></tr>
+<tr><td><b>1st moment</b> (momentum)</td><td class="mono">m<sub>t</sub> = β₁ m<sub>t−1</sub> + (1 − β₁) g<sub>t</sub></td><td class="wrap">Exponential moving average of the gradient: smooths noise, keeps moving in consistent directions</td></tr>
+<tr><td><b>2nd moment</b> (RMS scale)</td><td class="mono">v<sub>t</sub> = β₂ v<sub>t−1</sub> + (1 − β₂) g<sub>t</sub>²</td><td class="wrap">Moving average of the squared gradient, per parameter: a running estimate of each parameter's gradient magnitude</td></tr>
+<tr><td><b>Bias correction</b></td><td class="mono">m̂<sub>t</sub> = m<sub>t</sub>/(1 − β₁ᵗ),  v̂<sub>t</sub> = v<sub>t</sub>/(1 − β₂ᵗ)</td><td class="wrap">Undo the pull toward 0 caused by starting the averages at m₀ = v₀ = 0</td></tr>
+<tr><td><b>Step</b></td><td class="mono">θ<sub>t</sub> = θ<sub>t−1</sub> − η · m̂<sub>t</sub> / (√v̂<sub>t</sub> + ε)</td><td class="wrap">Each parameter moves about η per step in the direction of its averaged gradient, whatever the raw gradient scale</td></tr></table></div>
+<p>Defaults: η = 10⁻³, β₁ = 0.9, β₂ = 0.999, ε = 10⁻⁸. The ratio m̂/√v̂ is a <b>signal-to-noise</b> ratio: close to ±1 when gradients agree in sign, close to 0 when they bounce around. Dividing by √v̂ is called <b>adaptive preconditioning</b>: every parameter gets its own effective learning rate η/√v̂<sub>i</sub>.</p>
+
+<h3>Why bias correction is needed</h3>
+<p>Unroll the average: m<sub>t</sub> = (1 − β₁) Σ<sub>i=1</sub><sup>t</sup> β₁<sup>t−i</sup> g<sub>i</sub>. If the gradients have a steady mean E[g], then</p>
+<div class="f">E[m<sub>t</sub>] = E[g] · (1 − β₁) Σ<sub>i=1</sub><sup>t</sup> β₁<sup>t−i</sup> = E[g] · (1 − β₁ᵗ)<small>So m<sub>t</sub> underestimates the mean by the factor (1 − β₁ᵗ). Dividing by it removes the bias. With β₂ = 0.999, v<sub>1</sub> is only 0.1% of g₁²: without correction the first steps would be huge (dividing by a tiny √v).</small></div>
+<div class="eg"><div class="eyebrow">Worked example: the very first step</div><p>g₁ = 2, β₁ = 0.9, β₂ = 0.999.</p><p class="mono">m₁ = 0.1·2 = 0.2    m̂₁ = 0.2/0.1 = 2<br>v₁ = 0.001·4 = 0.004    v̂₁ = 0.004/0.001 = 4<br>step = η · 2/√4 = η</p><p>Without correction: η · 0.2/√0.004 = 3.16 η, more than three times too large. With correction, Adam's first step is exactly η · sign(g): its size does not depend on the gradient's scale.</p></div>
+
+<h2>L2 regularization vs. weight decay</h2>
+<p>Two ways to keep weights small:</p>
+<div class="two"><div><h4>L2 regularization</h4><p>Add a penalty to the loss: L̃(θ) = L(θ) + (λ/2)‖θ‖². The gradient becomes g + λθ.</p></div><div><h4>Weight decay</h4><p>Shrink the weights directly each step: θ ← (1 − ηλ)θ, then apply the normal update.</p></div></div>
+<p><b>For plain SGD they are identical:</b></p>
+<div class="f">θ ← θ − η(g + λθ) = (1 − ηλ)θ − ηg</div>
+<p>That is why the two names are used interchangeably. <b>For Adam they are not.</b> With L2, the term λθ enters the gradient, so it goes through the moment estimates and is divided by √v̂:</p>
+<div class="f">Adam + L2:  θ ← θ − η · m̂(g + λθ) / (√v̂ + ε)    ⇒  decay felt by parameter i ≈ ηλθ<sub>i</sub> / √v̂<sub>i</sub></div>
+<p>Parameters whose gradients have been <b>large</b> (big √v̂) are <b>barely regularized</b>, and parameters with tiny gradients are regularized hugely. The regularization strength is tangled up with each parameter's gradient history, which is not what anyone intends.</p>
+
+<h2>AdamW: decoupled weight decay</h2>
+<p>Loshchilov &amp; Hutter (2019) keep Adam's adaptive step for the loss only, and apply weight decay as a separate shrink:</p>
+<div class="f">θ<sub>t</sub> = θ<sub>t−1</sub> − η<sub>t</sub> ( m̂<sub>t</sub> / (√v̂<sub>t</sub> + ε) + λ θ<sub>t−1</sub> )<small>m̂ and v̂ are computed from the loss gradient g only (no λθ inside). η<sub>t</sub> includes any learning-rate schedule. In PyTorch: <code>torch.optim.AdamW(params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, weight_decay=1e-2)</code>, which first does θ ← θ − lr·wd·θ and then the Adam step.</small></div>
+<div class="tbl"><table><tr><th></th><th>Adam</th><th>Adam + L2</th><th>AdamW</th></tr>
+<tr><td>Where λθ goes</td><td>nowhere</td><td class="wrap">into the gradient, then m̂, v̂</td><td class="wrap">separate shrink step</td></tr>
+<tr><td>Effective decay of θ<sub>i</sub></td><td>0</td><td class="wrap">≈ ηλ/√v̂<sub>i</sub>: uneven</td><td class="wrap">ηλ: the same relative shrink for every weight</td></tr>
+<tr><td>Bias correction</td><td>yes</td><td>yes</td><td>yes (unchanged)</td></tr>
+<tr><td>λ = 0</td><td colspan="3">all three are the same algorithm</td></tr></table></div>
+<div data-demo="decay"></div>
+<h3>Why it matters in practice</h3>
+<ul><li><b>Better generalization:</b> Adam with L2 often generalized worse than SGD with momentum; AdamW closes much of that gap.</li>
+<li><b>Decoupled hyperparameters:</b> with AdamW, the best λ depends much less on η, so the two can be tuned more independently (the original paper shows a much flatter, more "separable" grid of good (η, λ) pairs).</li>
+<li><b>Works with schedules:</b> because the decay is multiplied by the scheduled η<sub>t</sub>, it shrinks along with the learning rate (cosine annealing, warm restarts: "AdamWR").</li>
+<li><b>Common practice:</b> λ ≈ 0.01–0.1; do not decay biases and normalization (LayerNorm/BatchNorm) parameters; use a short learning-rate warm-up.</li></ul>
+<div class="trap"><div class="eyebrow">Common traps</div><ul><li>"AdamW adds λθ to the gradient" is the description of Adam + L2, the thing AdamW replaces.</li><li>AdamW does not remove bias correction and gives no global-optimum guarantee on non-convex problems.</li><li>Do not confuse ε (numerical safety in the denominator) with weight decay; and the "W" is for weight decay, not "warm-up".</li></ul></div>
+`,
+demos:{decay(host){const B=bench(host,'How much weight decay does each parameter actually feel?','Two parameters start at θ = 1 and receive only zero-mean gradient noise (no real signal), so all shrinkage comes from regularization. Parameter A has large gradients (σ = 10), parameter B small ones (σ = 0.1). Same η and λ for both methods.');
+  const C=canvas(B.stage,520,300); let lamE=-1,steps=3000;
+  slider(B.ctl,{label:'Weight decay λ',min:-3,max:0,step:0.25,value:-1,fmt:v=>Math.pow(10,v).toPrecision(2),on:v=>{lamE=v;draw()}});
+  B.ctl.insertAdjacentHTML('beforeend','<div class="legend" style="flex-direction:column;gap:4px"><span><i style="background:var(--c1)"></i>AdamW, parameter A (σ = 10)</span><span><i style="background:var(--c4)"></i>AdamW, parameter B (σ = 0.1)</span><span><i style="background:var(--c2)"></i>Adam + L2, parameter A (σ = 10)</span><span><i style="background:var(--c3)"></i>Adam + L2, parameter B (σ = 0.1)</span></div><p class="hint">η = 10⁻³, β = (0.9, 0.999). AdamW\'s two curves sit on top of each other.</p>');
+  function sim(sig,mode,lam){const r=rng(sig*1000+(mode==='w'?7:3)); let th=1,m=0,v=0; const out=[1]; for(let t=1;t<=steps;t++){let g=gauss(r)*sig; if(mode==='l2') g+=lam*th; m=0.9*m+0.1*g; v=0.999*v+0.001*g*g; const mh=m/(1-Math.pow(0.9,t)), vh=v/(1-Math.pow(0.999,t)); if(mode==='w') th-=1e-3*lam*th; th-=1e-3*mh/(Math.sqrt(vh)+1e-8); if(t%20===0) out.push(th)} return out}
+  function draw(){const lam=Math.pow(10,lamE); const S=[[10,'w','c1'],[0.1,'w','c4'],[10,'l2','c2'],[0.1,'l2','c3']].map(([s,m,c])=>[sim(s,m,lam),c]);
+    const {ctx,W,H}=C; paper(ctx,W,H,26); axes(ctx,40,14,W-60,H-44,{x:'3000 steps →',y:'θ'});
+    const all=S.flatMap(s=>s[0]); const mn=Math.min(-0.2,...all), mx=Math.max(1.2,...all); const Y=v=>14+(H-44)-(v-mn)/(mx-mn)*(H-44);
+    ctx.strokeStyle=css('line'); ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(40,Y(0)); ctx.lineTo(W-20,Y(0)); ctx.stroke(); ctx.setLineDash([]);
+    S.forEach(([arr,c])=>{ctx.strokeStyle=css(c); ctx.lineWidth=2; ctx.beginPath(); arr.forEach((v,i)=>{const x=40+i/(arr.length-1)*(W-60); i?ctx.lineTo(x,Y(v)):ctx.moveTo(x,Y(v))}); ctx.stroke()});
+    ctx.fillStyle=css('muted'); ctx.font='11px '+css('f-mono'); ctx.fillText('0',28,Y(0)+4); ctx.fillText('1',28,Y(1)+4);
+    const fin=S.map(s=>s[0][s[0].length-1]);
+    stats(B.out,[['AdamW A / B',fin[0].toFixed(2)+' / '+fin[1].toFixed(2)],['Adam+L2 A (big grads)',fin[2].toFixed(2)],['Adam+L2 B (small grads)',fin[3].toFixed(2)],['L2 decay ratio B : A','≈ '+(10/0.1).toFixed(0)+'×']])}
+  draw(); onTheme(draw)}},
+calc:[
+{q:'After the first step, β₁ = 0.9 and g₁ = 5. What is the bias-corrected first moment m̂₁?',a:5,tol:0.001,why:'m₁ = 0.1·5 = 0.5; m̂₁ = 0.5/(1 − 0.9) = 5. After one step the corrected average is the gradient itself.'},
+{q:'β₂ = 0.999. By what factor is v₁ divided in the bias correction (i.e. 1 − β₂¹)?',a:0.001,tol:0.00001,why:'1 − 0.999 = 0.001, so v̂₁ = v₁/0.001 = 1000·v₁ = g₁².'},
+{q:'AdamW with η = 0.001 and λ = 0.01. By what factor is every weight multiplied in the decay step? (6 decimals)',a:0.99999,tol:0.000001,why:'θ ← (1 − ηλ)θ = (1 − 0.00001)θ = 0.99999·θ, the same for every weight.'},
+{q:'Adam + L2: two weights with √v̂ = 10 and √v̂ = 0.1. How many times larger is the effective decay on the second weight?',a:100,tol:0.5,why:'Decay ∝ λθ/√v̂, so 10/0.1 = 100× more decay for the weight with small gradients.'}
+],
+quiz:[
+{q:'Which statement describes AdamW?',o:['Adds λθ to the gradient before computing m and v','Applies weight decay as a separate shrink step, outside the adaptive m̂/√v̂ update','Removes bias correction','Uses only the first moment'],a:1,why:'Decoupled weight decay: θ ← θ − η(m̂/(√v̂+ε) + λθ) with m̂, v̂ from the loss gradient only.'},
+{q:'For plain SGD, L2 regularization and weight decay are…',o:['Different algorithms','Equivalent (identical updates with the right λ)','Only equivalent with momentum','Never used together'],a:1,why:'θ − η(g + λθ) = (1 − ηλ)θ − ηg.'},
+{q:'With Adam + L2, which parameters get the least regularization?',o:['Those with large historical gradients (large √v̂)','Those with small gradients','All equally','Biases only'],a:0,why:'The L2 term is divided by √v̂, so large-gradient parameters barely feel it.'},
+{q:'Why does Adam need bias correction?',o:['To prevent overfitting','Because m and v start at 0, so early moving averages are biased toward 0','To decay the weights','Because β₂ < β₁'],a:1,why:'E[m_t] = (1 − β₁ᵗ)E[g]; dividing by (1 − β₁ᵗ) removes the bias.'},
+{q:'Setting weight_decay = 0 in AdamW gives…',o:['SGD','Adam exactly','RMSProp','An error'],a:1,why:'The extra shrink step disappears; the rest is Adam.'},
+{q:'A practical recommendation when using AdamW is to…',o:['Decay biases and LayerNorm weights strongly','Exclude biases and normalization parameters from weight decay','Set ε = λ','Turn off the learning-rate schedule'],a:1,why:'Shrinking those parameters rarely helps and can hurt; common training code excludes them.'}
+]});
+
+/* ---------- Manifold learning ---------- */
+L({id:'manifold-learning',mod:'ul',title:'Manifold learning: Isomap, LLE, t-SNE, UMAP',mins:40,tags:['nonlinear dimensionality reduction','geodesic distance','perplexity'],
+lede:'PCA and random projection can only flatten data with a straight cut. When data lie on a curved surface, you need methods that follow the surface instead of cutting through it.',
+goals:['State the manifold hypothesis and why linear methods fail on curved data','Run classical MDS and Isomap step by step','Explain LLE and Laplacian eigenmaps (and spectral clustering)','Use t-SNE and UMAP correctly, and know what their plots do and do not show'],
+html:`
+<h2>The manifold hypothesis</h2>
+<p>A 100 × 100 grayscale photo of a face is a point in 10,000 dimensions, but the faces you could actually photograph vary in only a handful of ways: head angle, lighting, expression. Real high-dimensional data tend to lie near a <b>low-dimensional, curved surface</b> (a manifold) inside the big space. Its <b>intrinsic dimension</b> is much smaller than the ambient dimension D.</p>
+<figure class="dg"><svg viewBox="0 0 640 200" role="img" aria-label="Swiss roll: Euclidean versus geodesic distance">
+<path d="M60 160 C 90 30, 230 30, 250 100 C 262 150, 180 170, 165 120 C 155 90, 195 80, 205 105" fill="none" class="lna" style="stroke-width:5;opacity:.85"/>
+<circle cx="60" cy="160" r="6" class="fc1"/><circle cx="205" cy="105" r="6" class="fc2"/>
+<line x1="60" y1="160" x2="205" y2="105" class="lni dash"/><text x="96" y="150" class="tm">Euclidean: short</text>
+<text x="60" y="28" class="ta">geodesic (along the roll): long</text>
+<line x1="360" y1="150" x2="610" y2="150" class="lna" style="stroke-width:5;opacity:.85"/><circle cx="360" cy="150" r="6" class="fc1"/><circle cx="610" cy="150" r="6" class="fc2"/><text x="420" y="130" class="t">unrolled: the true distance</text>
+<text x="290" y="100" class="tb">→</text></svg>
+<figcaption>Points on a rolled-up sheet: the straight-line distance says the two dots are neighbors; walking along the sheet they are far apart. Linear methods use the straight line; manifold methods try to use the walk.</figcaption></figure>
+<p>All the methods below share one recipe: <b>(1)</b> build a neighborhood graph (k nearest neighbors or an ε-ball), trusting distances only locally; <b>(2)</b> turn the graph into a matrix; <b>(3)</b> find a low-dimensional embedding with eigenvectors or gradient descent.</p>
+
+<h2>Classical MDS (the building block)</h2>
+<p>Multidimensional scaling takes a matrix of pairwise distances and finds points whose Euclidean distances match them.</p>
+<ol class="steps"><li>Square the distances: D⁽²⁾<sub>ij</sub> = d<sub>ij</sub>².</li><li>Double-center: B = −½ J D⁽²⁾ J, with J = I − (1/n)11ᵀ. B is then a Gram (inner-product) matrix.</li><li>Take the top m eigenvalues λ and eigenvectors v of B. Coordinates: Y = V<sub>m</sub> Λ<sub>m</sub><sup>½</sup>.</li></ol>
+<p>With ordinary Euclidean distances, classical MDS gives exactly the PCA projection. The trick of manifold methods is to feed it better distances.</p>
+
+<h2>Isomap = geodesic distances + MDS</h2>
+<ol class="steps"><li>Build a k-NN graph; each edge weight is the Euclidean distance (trusted because it is local).</li><li>Approximate <b>geodesic</b> distances by <b>shortest paths</b> in the graph (Dijkstra or Floyd–Warshall).</li><li>Run classical MDS on the geodesic distance matrix.</li></ol>
+<div data-demo="isomap"></div>
+<ul><li><b>Preserves global structure</b> (all pairwise geodesics), so the unrolled sheet keeps its overall shape.</li>
+<li><b>Sensitive to k:</b> too large ⇒ "short-circuit" edges jump between folds and the unrolling fails (try it above); too small ⇒ the graph falls apart into pieces.</li>
+<li>Struggles with holes in the manifold and with noise; O(n²) memory and about O(n² log n) to O(n³) time.</li></ul>
+
+<h2>LLE: stitching together local linear patches</h2>
+<ol class="steps"><li>Find the k nearest neighbors of each point.</li><li>Find weights that best rebuild each point from its neighbors: minimize Σ<sub>i</sub> ‖x<sub>i</sub> − Σ<sub>j</sub> W<sub>ij</sub> x<sub>j</sub>‖² with Σ<sub>j</sub> W<sub>ij</sub> = 1. These weights are invariant to rotation, scaling and translation, so they describe the <b>local geometry</b>.</li><li>Find low-dimensional points y that are rebuilt by the <b>same weights</b>: minimize Σ ‖y<sub>i</sub> − Σ W<sub>ij</sub> y<sub>j</sub>‖². Solution: the bottom eigenvectors of (I − W)ᵀ(I − W), skipping the very smallest (the constant vector).</li></ol>
+<div class="eg"><div class="eyebrow">Worked example: LLE weights</div><p>x = (1, 1) with neighbors (0, 1) and (2, 1). Since x = ½(0, 1) + ½(2, 1) exactly, W = (0.5, 0.5), which sums to 1 and has zero error. In the embedding, y must again be the midpoint of its two neighbors.</p></div>
+<p>LLE is fast (sparse eigenproblem) and needs no global distances, but because it only preserves local relations it can distort the global layout.</p>
+
+<h2>Laplacian eigenmaps and spectral clustering</h2>
+<div class="f">w<sub>ij</sub> = exp(−‖x<sub>i</sub> − x<sub>j</sub>‖²/t) for neighbors, L = D − W;   minimize Σ w<sub>ij</sub> ‖y<sub>i</sub> − y<sub>j</sub>‖²  ⇒  smallest non-zero eigenvectors of L y = λ D y</div>
+<p>Close neighbors are pulled close in the embedding. Embedding with the first k eigenvectors and then running k-means on the rows is <b>spectral clustering</b>, which separates rings and moons that k-means alone cannot. The number of zero eigenvalues of L equals the number of connected components of the graph.</p>
+
+<h2>t-SNE: for looking at data</h2>
+<ol class="steps"><li>In the original space, turn distances into neighbor probabilities: p<sub>j|i</sub> ∝ exp(−‖x<sub>i</sub> − x<sub>j</sub>‖²/2σ<sub>i</sub>²). Each σ<sub>i</sub> is set by binary search so the distribution has a chosen <b>perplexity</b> (2<sup>entropy</sup>, roughly the number of effective neighbors, usually 5–50). Symmetrize: p<sub>ij</sub> = (p<sub>j|i</sub> + p<sub>i|j</sub>)/2n.</li>
+<li>In 2-D, use a heavy-tailed <b>Student-t</b> kernel: q<sub>ij</sub> ∝ (1 + ‖y<sub>i</sub> − y<sub>j</sub>‖²)<sup>−1</sup>.</li>
+<li>Minimize KL(P ‖ Q) by gradient descent: ∂/∂y<sub>i</sub> = 4 Σ<sub>j</sub> (p<sub>ij</sub> − q<sub>ij</sub>)(y<sub>i</sub> − y<sub>j</sub>)(1 + ‖y<sub>i</sub> − y<sub>j</sub>‖²)<sup>−1</sup>. Early iterations multiply P by ~12 ("early exaggeration") to form tight clusters.</li></ol>
+<p>The heavy tail solves the <b>crowding problem</b>: there is not enough room in 2-D to keep all moderate distances, so the t-kernel lets moderately distant points move far apart.</p>
+<div data-demo="tsne"></div>
+<div class="trap"><div class="eyebrow">What a t-SNE plot does not tell you</div><ul><li>Cluster <b>sizes</b> are not meaningful (dense clusters are expanded, sparse ones shrunk).</li><li><b>Distances between clusters</b> are not meaningful.</li><li>Different runs and perplexities give different pictures; random seeds matter.</li><li>There is no mapping for new points in vanilla t-SNE; it is a visualization tool, not a feature extractor. Cost O(n²), Barnes–Hut O(n log n).</li></ul></div>
+
+<h2>UMAP</h2>
+<p>UMAP builds a <b>fuzzy</b> k-NN graph (a "fuzzy simplicial set", with n_neighbors playing the role of perplexity), builds a similar graph in low dimensions, and minimizes the <b>cross-entropy</b> between the two graphs with SGD. <b>min_dist</b> controls how tightly points pack.</p>
+<div class="tbl"><table><tr><th></th><th>t-SNE</th><th>UMAP</th></tr>
+<tr><td>Preserves</td><td class="wrap">Local neighborhoods</td><td class="wrap">Local + more global organization</td></tr>
+<tr><td>Neighborhood knob</td><td>perplexity</td><td>n_neighbors (and min_dist)</td></tr>
+<tr><td>Objective</td><td>KL(P ‖ Q)</td><td>cross-entropy of fuzzy graphs</td></tr>
+<tr><td>New points</td><td class="wrap">No built-in transform</td><td class="wrap">Yes: <code>transform(X_new)</code></td></tr>
+<tr><td>Speed / memory</td><td class="wrap">Slower</td><td class="wrap">Faster, scales to millions</td></tr>
+<tr><td>Global distances</td><td class="wrap">Not interpretable</td><td class="wrap">Somewhat better, still not to be trusted literally</td></tr>
+<tr><td>Feature scaling</td><td colspan="2">Neither requires [0, 1]; both use distances, so scale features sensibly for both</td></tr></table></div>
+
+<h2>Choosing a method</h2>
+<div class="tbl"><table><tr><th>Goal</th><th>Use</th></tr>
+<tr><td>Fast, linear, interpretable axes; compression</td><td>PCA</td></tr>
+<tr><td>Unroll a smooth curved sheet, keep global shape</td><td>Isomap</td></tr>
+<tr><td>Local geometry, sparse and fast</td><td>LLE, Laplacian eigenmaps</td></tr>
+<tr><td>Find non-convex clusters</td><td>Spectral clustering</td></tr>
+<tr><td>2-D picture of clusters for humans</td><td>t-SNE, UMAP</td></tr>
+<tr><td>Embed new points later / large data</td><td>UMAP, autoencoders, kernel PCA</td></tr></table></div>
+`,
+demos:{
+isomap(host){const B=bench(host,'Unrolling a spiral: PCA vs Isomap','A 1-D curve (a spiral) lives in 2-D. Color shows the true position along the curve. A good 1-D embedding keeps the colors in order. Raise k until short-circuit edges jump between the arms.',true);
+  const top=h('div',{class:'mini c2'}); B.stage.appendChild(top); const f1=h('figure'),f2=h('figure'); top.appendChild(f1); top.appendChild(f2); const c1=canvas(f1,320,320), c2=canvas(f2,320,320); const k1=h('figcaption'),k2=h('figcaption'); f1.appendChild(k1); f2.appendChild(k2);
+  let k=6,noise=0.006,n=170;
+  slider(B.ctl,{label:'k nearest neighbors',min:2,max:30,value:6,on:v=>{k=v;draw()}});
+  slider(B.ctl,{label:'Noise',min:0,max:0.03,step:0.002,value:0.006,on:v=>{noise=v;draw()}});
+  const hue=t=>{const a=css('c1'),b=css('c2'),c=css('c3'); return t<0.5?mixHex(a,c,t*2):mixHex(c,b,(t-0.5)*2)};
+  function draw(){const r=rng(9); const P=[],T=[]; for(let i=0;i<n;i++){const u=i/(n-1); const th=1.2*Math.PI+u*3.1*Math.PI; const rad=0.05+0.065*th/Math.PI; P.push([0.5+rad*Math.cos(th)+gauss(r)*noise,0.5+rad*Math.sin(th)+gauss(r)*noise]); T.push(u)}
+    const D=P.map(a=>P.map(b=>Math.hypot(a[0]-b[0],a[1]-b[1]))); const G=P.map(()=>new Array(n).fill(Infinity)); edges=[];
+    for(let i=0;i<n;i++){G[i][i]=0; const nb=D[i].map((d,j)=>[d,j]).sort((a,b)=>a[0]-b[0]).slice(1,k+1); nb.forEach(([d,j])=>{G[i][j]=Math.min(G[i][j],d); G[j][i]=Math.min(G[j][i],d); edges.push([i,j])})}
+    for(let m=0;m<n;m++){const Gm=G[m]; for(let i=0;i<n;i++){const gi=G[i], gim=gi[m]; if(gim===Infinity) continue; for(let j=0;j<n;j++){const v=gim+Gm[j]; if(v<gi[j]) gi[j]=v}}}
+    let disc=false, mx=0; G.forEach(rw=>rw.forEach(v=>{if(v===Infinity) disc=true; else mx=Math.max(mx,v)})); if(disc) G.forEach(rw=>rw.forEach((v,j)=>{if(v===Infinity) rw[j]=mx*1.5}));
+    const emb=Dm=>{const n2=Dm.length; const S=Dm.map(rw=>rw.map(v=>v*v)); const rm=S.map(rw=>rw.reduce((a,b)=>a+b,0)/n2); const gm=rm.reduce((a,b)=>a+b,0)/n2; const Bm=S.map((rw,i)=>rw.map((v,j)=>-0.5*(v-rm[i]-rm[j]+gm))); let v=Bm.map((_,i)=>Math.sin(i+1)); for(let it=0;it<200;it++){const w=Bm.map(rw=>rw.reduce((s,x,j)=>s+x*v[j],0)); const nn=Math.hypot(...w)||1; v=w.map(x=>x/nn)} return v};
+    const yI=emb(G), yP=emb(D);
+    const spear=y=>{const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]); const R=new Array(a.length); o.forEach(([,i],j)=>R[i]=j); return R}; const a=rk(y),b=rk(T); const m=(n-1)/2; let s1=0,s2=0,s3=0; for(let i=0;i<n;i++){s1+=(a[i]-m)*(b[i]-m); s2+=(a[i]-m)**2; s3+=(b[i]-m)**2} return Math.abs(s1/Math.sqrt(s2*s3))};
+    {const {ctx,W,H}=c1; paper(ctx,W,H,20); ctx.strokeStyle=css('line'); ctx.lineWidth=1; edges.forEach(([i,j])=>{const long=Math.abs(T[i]-T[j])>0.08; ctx.strokeStyle=long?css('bad'):css('line'); ctx.lineWidth=long?1.6:1; ctx.beginPath(); ctx.moveTo(P[i][0]*W,P[i][1]*H); ctx.lineTo(P[j][0]*W,P[j][1]*H); ctx.stroke()}); P.forEach((p,i)=>{ctx.fillStyle=hue(T[i]); ctx.beginPath(); ctx.arc(p[0]*W,p[1]*H,3.4,0,7); ctx.fill()});
+      const sc=edges.filter(([i,j])=>Math.abs(T[i]-T[j])>0.08).length; k1.innerHTML='Data + '+k+'-NN graph. Red edges = short circuits across arms: <b>'+sc+'</b>'+(disc?' · graph disconnected!':'')}
+    {const {ctx,W,H}=c2; paper(ctx,W,H,20); [[yP,'PCA / classical MDS on Euclidean distance',0.3],[yI,'Isomap (geodesic distance)',0.72]].forEach(([y,lab,yy])=>{const mn=Math.min(...y),mx2=Math.max(...y); ctx.fillStyle=css('ink'); ctx.font='600 12px '+css('f-body'); ctx.fillText(lab,12,yy*H-30); ctx.strokeStyle=css('line'); ctx.beginPath(); ctx.moveTo(12,yy*H); ctx.lineTo(W-12,yy*H); ctx.stroke(); y.forEach((v,i)=>{ctx.fillStyle=hue(T[i]); ctx.fillRect(12+(v-mn)/(mx2-mn||1)*(W-24)-1.5,yy*H-14,3,28)}); ctx.fillStyle=css('muted'); ctx.font='11px '+css('f-mono'); ctx.fillText('order kept: '+(spear(y)*100).toFixed(0)+'%',12,yy*H+34)}); k2.innerHTML='1-D embeddings. A smooth color ramp = order along the curve preserved.'}
+  }
+  let edges=[]; draw(); onTheme(draw)},
+tsne(host){const B=bench(host,'t-SNE live','Three Gaussian clusters in 6-D: A is tight, B is 4× wider, C sits far from both. Watch how t-SNE reports sizes and gaps, and how perplexity changes the picture.');
+  const C=canvas(B.stage,420,420); let perp=20,Y,P,lab,it=0,running=false,gains,upd; const n=150, d=6;
+  function build(){const r=rng(17); const X=[]; lab=[]; for(let i=0;i<n;i++){const c=i%3; const ctr=[[0,0,0,0,0,0],[3,0,0,0,0,0],[30,0,0,0,0,0]][c]; const s=[0.3,1.2,0.5][c]; X.push(ctr.map(v=>v+gauss(r)*s)); lab.push(c)}
+    const D=X.map(a=>X.map(b=>a.reduce((s,v,k)=>s+(v-b[k])**2,0))); const Pc=X.map(()=>new Array(n).fill(0)); const target=Math.log(perp);
+    for(let i=0;i<n;i++){let lo=-Infinity,hi=Infinity,beta=1; for(let t=0;t<60;t++){let sum=0,H=0; const pr=D[i].map((dd,j)=>j===i?0:Math.exp(-dd*beta)); sum=pr.reduce((a,b)=>a+b,0)||1e-12; pr.forEach((p,j)=>{if(p>0) H+=-(p/sum)*Math.log(p/sum)}); if(Math.abs(H-target)<1e-4){Pc[i]=pr.map(p=>p/sum);break} if(H>target){lo=beta; beta=hi===Infinity?beta*2:(beta+hi)/2} else {hi=beta; beta=lo===-Infinity?beta/2:(beta+lo)/2} Pc[i]=pr.map(p=>p/sum)}}
+    P=Pc.map((rw,i)=>rw.map((v,j)=>Math.max((v+Pc[j][i])/(2*n),1e-12))); Y=Array.from({length:n},()=>[gauss(r)*1e-2,gauss(r)*1e-2]); upd=Y.map(()=>[0,0]); gains=Y.map(()=>[1,1]); it=0}
+  function step(){const ex=it<100?12:1, mom=it<250?0.5:0.8; const num=Y.map(()=>new Array(n)); let Z=0; for(let i=0;i<n;i++) for(let j=0;j<n;j++){if(i===j){num[i][j]=0;continue} const v=1/(1+(Y[i][0]-Y[j][0])**2+(Y[i][1]-Y[j][1])**2); num[i][j]=v; Z+=v}
+    for(let i=0;i<n;i++){let gx=0,gy=0; for(let j=0;j<n;j++){if(i===j) continue; const q=num[i][j]/Z; const m=4*(ex*P[i][j]-q)*num[i][j]; gx+=m*(Y[i][0]-Y[j][0]); gy+=m*(Y[i][1]-Y[j][1])}
+      [gx,gy].forEach((g,k)=>{gains[i][k]=Math.sign(g)!==Math.sign(upd[i][k])?gains[i][k]+0.2:Math.max(0.01,gains[i][k]*0.8); upd[i][k]=mom*upd[i][k]-100*gains[i][k]*g})}
+    Y.forEach((y,i)=>{y[0]+=upd[i][0]; y[1]+=upd[i][1]}); const mx=Y.reduce((s,y)=>s+y[0],0)/n,my=Y.reduce((s,y)=>s+y[1],0)/n; Y.forEach(y=>{y[0]-=mx;y[1]-=my}); it++}
+  slider(B.ctl,{label:'Perplexity',min:2,max:60,value:20,on:v=>{perp=v;build();draw()}});
+  const rr=row(B.ctl); const rb=btn(rr,'Run 500 iterations',()=>{running=!running; rb.textContent=running?'Pause':'Run 500 iterations'; if(running){const ok=alive(); animate(()=>{if(!ok()||!running) return false; for(let s=0;s<4;s++) if(it<500) step(); draw(); if(it>=500){running=false; rb.textContent='Run 500 iterations'; return false}})}},'pri sm'); btn(rr,'Restart',()=>{build();draw()},'sm');
+  B.ctl.insertAdjacentHTML('beforeend','<div class="legend"><span><i style="background:var(--c1)"></i>A tight (σ 0.3)</span><span><i style="background:var(--c2)"></i>B wide (σ 1.2), 3 away</span><span><i style="background:var(--c3)"></i>C, 30 away</span></div><p class="hint">In 6-D, C is ten times farther from A than B is. After convergence, compare the gaps and the cluster sizes on the plot.</p>');
+  function draw(){const {ctx,W,H}=C; paper(ctx,W,H,21); let s=0; Y.forEach(y=>s=Math.max(s,Math.abs(y[0]),Math.abs(y[1]))); s=s||1; const cols=[css('c1'),css('c2'),css('c3')];
+    Y.forEach((y,i)=>{ctx.fillStyle=cols[lab[i]]; ctx.beginPath(); ctx.arc(W/2+y[0]/s*W*0.44,H/2+y[1]/s*H*0.44,3.6,0,7); ctx.fill()});
+    const cen=[0,1,2].map(c=>{const m=Y.filter((_,i)=>lab[i]===c); return [m.reduce((a,y)=>a+y[0],0)/m.length,m.reduce((a,y)=>a+y[1],0)/m.length]}); const dAB=Math.hypot(cen[0][0]-cen[1][0],cen[0][1]-cen[1][1]), dAC=Math.hypot(cen[0][0]-cen[2][0],cen[0][1]-cen[2][1]);
+    const spread=c=>{const m=Y.filter((_,i)=>lab[i]===c); return Math.sqrt(m.reduce((a,y)=>a+(y[0]-cen[c][0])**2+(y[1]-cen[c][1])**2,0)/m.length)};
+    stats(B.out,[['iteration',it+(it<100?' (exaggeration)':'')],['gap A–C ÷ gap A–B (true: 10)',dAB?(dAC/dAB).toFixed(1):'–'],['size B ÷ size A (true: 4)',spread(0)?(spread(1)/spread(0)).toFixed(1):'–']])}
+  build(); draw(); onTheme(draw)}
+},
+calc:[
+{q:'Isomap: points A, B, C with k-NN edges A–B = 3 and B–C = 4, and Euclidean distance A–C = 5 (not an edge). What geodesic distance does Isomap use for A–C?',a:7,tol:0,why:'The shortest path in the graph goes through B: 3 + 4 = 7, longer than the straight-line 5.'},
+{q:'LLE: x = (3, 0) has neighbors (2, 0) and (5, 0). Find W for the neighbor (2, 0) such that x = w·(2,0) + (1 − w)·(5,0).',a:0.6667,tol:0.002,why:'2w + 5(1 − w) = 3 ⇒ 5 − 3w = 3 ⇒ w = 2/3. Weights 2/3 and 1/3 sum to 1.'},
+{q:'A t-SNE neighbor distribution has entropy 4 bits. What is its perplexity?',a:16,tol:0,why:'Perplexity = 2^H = 2⁴ = 16 effective neighbors.'},
+{q:'A graph Laplacian has eigenvalues 0, 0, 0, 0.7, 1.3, … How many connected components does the graph have?',a:3,tol:0,why:'The multiplicity of eigenvalue 0 equals the number of connected components.'}
+],
+quiz:[
+{q:'Why does PCA fail to unroll a Swiss roll?',o:['It is too slow','It is linear: it can only project along straight directions, so it uses straight-line distances that cut across the folds','It needs labels','It only works in 2-D'],a:1,why:'Linear projections cannot straighten a curved sheet.'},
+{q:'Isomap differs from classical MDS by…',o:['Using labels','Replacing Euclidean distances with graph shortest-path (geodesic) distances','Using a Student-t kernel','Ignoring neighbors'],a:1,why:'Isomap = k-NN graph → shortest paths → classical MDS.'},
+{q:'In Isomap, choosing k too large causes…',o:['A disconnected graph','Short-circuit edges between folds, which destroy the unrolling','Faster convergence only','Nothing'],a:1,why:'Large neighborhoods include points that are close in space but far along the manifold.'},
+{q:'Why does t-SNE use a Student-t distribution in the low-dimensional space?',o:['It is faster','Its heavy tail relieves the crowding problem by letting moderately distant points spread out','It makes clusters equal size','It preserves global distances'],a:1,why:'There is not enough room in 2-D to keep all moderate distances; the heavy tail allows them to stretch.'},
+{q:'Which conclusion from a t-SNE plot is safe?',o:['Cluster B is bigger than cluster A','Cluster C is farther from A than B is','Points that are close together in the plot tend to be neighbors in the original space','The x-axis is the main direction of variance'],a:2,why:'t-SNE preserves local neighborhoods; sizes, gaps and axes are not meaningful.'},
+{q:'Which method can embed new points with a built-in transform?',o:['Vanilla t-SNE','UMAP','Classical Isomap only','None'],a:1,why:'UMAP provides transform(); vanilla t-SNE must be rerun.'}
+]});
+
+/* ---------- Horizon of variants: DQN → Rainbow ---------- */
+L({id:'rainbow-dqn',mod:'rl',title:'Horizon of variants: from DQN to Rainbow',mins:40,tags:['DQN','double Q','prioritized replay','dueling','n-step','C51','noisy nets'],
+lede:'Q-learning with a table breaks down when there are millions of states. DQN replaced the table with a neural network, and six later fixes, combined in Rainbow, each repair one specific weakness.',
+goals:['Explain why naive Q-learning with a neural network is unstable, and how replay and target networks fix it','Write the target for DQN, Double DQN and n-step returns','Explain prioritized replay, dueling heads, distributional RL (C51) and noisy nets','Say which Rainbow components matter most in the ablation study'],
+html:`
+<h2>From a Q-table to a Q-network</h2>
+<p>A table needs one entry per state–action pair. An Atari screen has more possible states than there are atoms in the universe, so we approximate Q(s, a) ≈ Q(s, a; θ) with a neural network and train it toward the Q-learning target with squared error:</p>
+<div class="f">L(θ) = E[ ( y − Q(s, a; θ) )² ],    y = r + γ max<sub>a′</sub> Q(s′, a′; θ⁻)</div>
+<p>Combining <b>function approximation</b>, <b>bootstrapping</b> (targets built from your own estimates) and <b>off-policy</b> learning is the "deadly triad": the convergence guarantees of tabular Q-learning are lost and training can diverge. DQN (Mnih et al., 2015) added two stabilizers:</p>
+<div class="two"><div><h4>Experience replay</h4><p>Store transitions (s, a, r, s′) in a large buffer and train on random mini-batches. Breaks the correlation between consecutive samples and reuses each experience many times.</p></div><div><h4>Target network</h4><p>Compute targets with a copy θ⁻ that is updated only every C steps (or slowly). The target stops chasing the network every step, which damps oscillations.</p></div></div>
+<p>Other DQN details: stack the last 4 frames as the state (to capture motion), clip rewards to [−1, 1], ε-greedy exploration with ε annealed from 1.0 to 0.1.</p>
+
+<h2>The six extensions</h2>
+<h3>1. Double DQN: fixing overestimation</h3>
+<p>The max over noisy estimates is biased upward: even if every action is truly worth 0, max<sub>a</sub> Q̂(s, a) is positive on average. Q-learning then bootstraps on this optimism and the error grows. Double Q-learning <b>selects</b> the action with one network and <b>evaluates</b> it with another:</p>
+<div class="f">y<sup>Double</sup> = r + γ Q( s′, argmax<sub>a′</sub> Q(s′, a′; θ) ; θ⁻ )</div>
+<div data-demo="overest"></div>
+<h3>2. Prioritized experience replay (PER)</h3>
+<p>Sample transitions with a large TD error more often, since they have the most to teach:</p>
+<div class="f">P(i) = p<sub>i</sub><sup>α</sup> / Σ<sub>k</sub> p<sub>k</sub><sup>α</sup>,  p<sub>i</sub> = |δ<sub>i</sub>| + ε;    importance weight w<sub>i</sub> = ( 1 / (N · P(i)) )<sup>β</sup> / max w<small>α = 0 is uniform replay. Non-uniform sampling biases the gradient, so importance-sampling weights correct it; β is annealed toward 1 by the end of training.</small></div>
+<h3>3. Dueling networks</h3>
+<p>Split the head into a state value V(s) and an advantage A(s, a):</p>
+<div class="f">Q(s, a) = V(s) + A(s, a) − (1/|A|) Σ<sub>a′</sub> A(s, a′)</div>
+<p>Subtracting the mean advantage makes V and A identifiable. In many states the action barely matters (no enemy nearby); V can then be learned from every action taken there, which improves sample efficiency.</p>
+<h3>4. n-step returns</h3>
+<div class="f">y = Σ<sub>k=0</sub><sup>n−1</sup> γ<sup>k</sup> r<sub>t+k+1</sub> + γ<sup>n</sup> max<sub>a′</sub> Q(s<sub>t+n</sub>, a′; θ⁻)</div>
+<p>Rewards propagate n states per update instead of one, which speeds up credit assignment. The cost: more variance (more real, noisy rewards in the target) and, with off-policy data, a slight bias. Typical n = 3.</p>
+<div data-demo="nstep"></div>
+<h3>5. Distributional RL (C51)</h3>
+<p>Instead of the expected return, predict the whole <b>distribution</b> of returns Z(s, a), as probabilities on N = 51 fixed "atoms" z<sub>i</sub> = V<sub>min</sub> + iΔz between V<sub>min</sub> = −10 and V<sub>max</sub> = 10. The target distribution r + γZ(s′, a*) is shifted and shrunk, then <b>projected</b> back onto the fixed atoms; the loss is the cross-entropy (KL) between target and prediction. Q(s, a) = Σ<sub>i</sub> z<sub>i</sub> p<sub>i</sub>(s, a) is still used to act. Learning the full distribution gives a richer training signal and more stable learning.</p>
+<figure class="dg small"><svg viewBox="0 0 520 150" role="img" aria-label="Categorical return distribution">
+<line x1="30" y1="120" x2="500" y2="120" class="lni"/>
+${Array.from({length:21},(_,i)=>{const x=40+i*22, hgt=[2,3,4,6,10,16,24,30,26,18,10,8,12,20,28,22,14,8,4,2,1][i]*2.6; return '<rect x="'+(x-7)+'" y="'+(120-hgt)+'" width="14" height="'+hgt+'" class="'+(i>11?'fc2':'fa')+'" opacity=".8"/>'}).join('')}
+<text x="30" y="140" class="tm">V_min</text><text x="460" y="140" class="tm">V_max</text><text x="150" y="24" class="t">two possible outcomes → two bumps; the mean hides them</text></svg>
+<figcaption>A bimodal return distribution: the expected value sits in the low-probability middle. A distributional agent can see both outcomes.</figcaption></figure>
+<h3>6. Noisy nets</h3>
+<div class="f">y = (μ<sup>w</sup> + σ<sup>w</sup> ⊙ ε<sup>w</sup>) x + μ<sup>b</sup> + σ<sup>b</sup> ⊙ ε<sup>b</sup>,   ε ~ N(0, 1) (factorized)</div>
+<p>Replace linear layers with noisy ones whose noise scales σ are <b>learned</b>. The network can reduce its own exploration noise in states it understands and keep it elsewhere: state-dependent exploration that often beats a fixed ε-greedy schedule, especially in games where you must commit to a long sequence of actions.</p>
+
+<h2>Rainbow: all six together</h2>
+<div class="tbl"><table><tr><th>Component</th><th>Problem it fixes</th><th>Ablation effect (Hessel et al., 2018)</th></tr>
+<tr><td>Prioritized replay</td><td class="wrap">Wasting updates on boring transitions</td><td class="wrap"><b>Among the two most important</b>: removing it hurts a lot</td></tr>
+<tr><td>Multi-step (n = 3)</td><td class="wrap">Slow credit assignment</td><td class="wrap"><b>Among the two most important</b></td></tr>
+<tr><td>Distributional (C51)</td><td class="wrap">Expected value loses information</td><td class="wrap">Next most important, especially later in training</td></tr>
+<tr><td>Noisy nets</td><td class="wrap">Undirected ε-greedy exploration</td><td class="wrap">Large gains on some games, losses on a few</td></tr>
+<tr><td>Dueling</td><td class="wrap">Learning V separately from A</td><td class="wrap">Small overall effect</td></tr>
+<tr><td>Double Q</td><td class="wrap">Overestimation</td><td class="wrap">Small overall effect in Rainbow (distributional + clipped rewards already limit overestimation)</td></tr></table></div>
+<p>Combined, Rainbow learns far faster and reaches much higher final scores on the Atari 57 benchmark than DQN or any single extension.</p>
+
+<h2>What "horizon" means here</h2>
+<ul><li><b>Effective horizon</b>: with discount γ, rewards about 1/(1 − γ) steps away still matter (γ = 0.99 ⇒ ~100 steps).</li>
+<li><b>Update horizon</b>: 1-step TD looks one step ahead; n-step looks n; Monte Carlo looks to the end of the episode. Longer = less bias, more variance.</li>
+<li><b>Finite vs infinite horizon</b>: a fixed deadline H makes the optimal policy depend on time left, π(s, t).</li></ul>
+<div class="trap"><div class="eyebrow">Common traps</div><ul><li>Double DQN does not use two separately trained networks in DQN-style code; it reuses the online network (selection) and the target network (evaluation).</li><li>PER without importance weights gives biased updates.</li><li>Dueling changes the architecture, not the target.</li><li>n-step helps credit assignment but increases variance; it is not free.</li></ul></div>
+`,
+demos:{
+overest(host){const B=bench(host,'Overestimation: max of noisy estimates','Every action has true value 0. Each estimate is the mean of a few noisy samples. The single estimator takes the max of the same estimates it maximizes over; the double estimator picks argmax with one set and reads the value from an independent set.');
+  const C=canvas(B.stage,480,280); let sig=1,ns=4;
+  slider(B.ctl,{label:'Noise σ of each reward sample',min:0.1,max:3,step:0.1,value:1,on:v=>{sig=v;draw()}});
+  slider(B.ctl,{label:'Samples per estimate',min:1,max:50,value:4,on:v=>{ns=v;draw()}});
+  B.ctl.insertAdjacentHTML('beforeend','<div class="legend"><span><i style="background:var(--c2)"></i>single estimator E[max Q̂]</span><span><i style="background:var(--c1)"></i>double estimator</span></div>');
+  function draw(){const r=rng(4); const Ks=[1,2,3,4,6,8,12,16,24,32]; const s1=[],s2=[]; Ks.forEach(K=>{let a=0,b=0; const T=1500; for(let t=0;t<T;t++){let best=-1e9,bi=0; const A=[],Bv=[]; for(let k=0;k<K;k++){let x=0,y=0; for(let j=0;j<ns;j++){x+=gauss(r)*sig; y+=gauss(r)*sig} A.push(x/ns); Bv.push(y/ns); if(A[k]>best){best=A[k];bi=k}} a+=best; b+=Bv[bi]} s1.push(a/T); s2.push(b/T)});
+    const {ctx,W,H}=C; paper(ctx,W,H,24); const x0=44,y0=14,w=W-64,hh=H-48; axes(ctx,x0,y0,w,hh,{x:'number of actions →',y:'E[estimate]'}); const mx=Math.max(0.2,...s1)*1.1, mn=Math.min(-0.2,...s2)*1.1; const Y=v=>y0+hh-(v-mn)/(mx-mn)*hh, X=i=>x0+i/(Ks.length-1)*w;
+    ctx.strokeStyle=css('muted'); ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(x0,Y(0)); ctx.lineTo(x0+w,Y(0)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=css('muted'); ctx.font='11px '+css('f-mono'); ctx.fillText('true value 0',x0+w-80,Y(0)-6);
+    [[s1,'c2'],[s2,'c1']].forEach(([s,c])=>{ctx.strokeStyle=css(c); ctx.lineWidth=2.4; ctx.beginPath(); s.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v))); ctx.stroke(); ctx.fillStyle=css(c); s.forEach((v,i)=>{ctx.beginPath(); ctx.arc(X(i),Y(v),3,0,7); ctx.fill()})});
+    ctx.fillStyle=css('muted'); Ks.forEach((K,i)=>{if(i%2===0&&i<Ks.length-2) ctx.fillText(String(K),X(i)-4,y0+hh+14)});
+    stats(B.out,[['bias with 32 actions (single)','+'+s1[s1.length-1].toFixed(2)],['bias with 32 actions (double)',(s2[s2.length-1]>=0?'+':'')+s2[s2.length-1].toFixed(2)],['noise of one estimate σ/√n',(sig/Math.sqrt(ns)).toFixed(2)]])}
+  draw(); onTheme(draw)},
+nstep(host){const B=bench(host,'How fast reward reaches the start: 1-step vs n-step','A chain of 12 states; only the last transition gives reward 1 (γ = 0.95, learning rate 1, deterministic). Each episode walks from left to right and updates every state it passes.',true);
+  const box=h('div'); B.stage.appendChild(box); let E=1;
+  slider(B.ctl,{label:'Episodes completed',min:0,max:12,value:1,on:v=>{E=v;draw()}});
+  function run(n){const N=12; const V=new Array(N+1).fill(0); for(let e=0;e<E;e++){for(let t=0;t<N;t++){let G=0,k=0; for(;k<n&&t+k<N;k++) G+=Math.pow(0.95,k)*((t+k===N-1)?1:0); if(t+k<N) G+=Math.pow(0.95,k)*V[t+k]; V[t]=G}} return V.slice(0,N)}
+  function draw(){const rows=[[1,'1-step TD'],[3,'3-step'],[12,'Monte Carlo (n = 12)']].map(([n,lab])=>{const V=run(n); const known=V.filter(v=>v>0).length; return '<tr><td><b>'+lab+'</b></td>'+V.map(v=>'<td style="text-align:center;background:'+(v>0?'var(--accent-soft)':'transparent')+'" class="num">'+(v>0?v.toFixed(2):'·')+'</td>').join('')+'<td class="num">'+known+'/12</td></tr>'}).join('');
+    box.innerHTML='<div class="tbl"><table><tr><th>method</th>'+Array.from({length:12},(_,i)=>'<th>s'+(i+1)+'</th>').join('')+'<th>states reached</th></tr>'+rows+'</table></div><p class="hint">After '+E+' episode'+(E===1?'':'s')+'. 1-step TD moves the reward back one state per episode; n-step moves it n states. The longer the horizon of the update, the faster the credit spreads, at the cost of noisier targets when rewards are random.</p>'}
+  draw()}
+},
+calc:[
+{q:'n-step target with n = 3, γ = 0.9, rewards 1, 0, 2 and max Q(s_{t+3}, ·) = 5. Compute y.',a:6.265,tol:0.005,why:'y = 1 + 0.9·0 + 0.81·2 + 0.729·5 = 1 + 0 + 1.62 + 3.645 = 6.265.'},
+{q:'PER with α = 1: three transitions have priorities 1, 1 and 2. What is the sampling probability of the third?',a:0.5,tol:0.001,why:'P = 2/(1 + 1 + 2) = 0.5.'},
+{q:'Dueling: V(s) = 3, advantages A = (2, 0, −2). What is Q(s, a₁)?',a:5,tol:0.001,why:'Mean advantage = 0, so Q = 3 + 2 − 0 = 5.'},
+{q:'C51 with V_min = −10, V_max = 10 and 51 atoms. What is the spacing Δz between atoms?',a:0.4,tol:0.001,why:'Δz = (10 − (−10))/(51 − 1) = 20/50 = 0.4.'},
+{q:'γ = 0.99. Roughly how many steps is the effective horizon 1/(1 − γ)?',a:100,tol:0.5,why:'1/0.01 = 100 steps.'}
+],
+quiz:[
+{q:'Why does DQN use a target network?',o:['To explore','To keep the regression target fixed for a while, preventing the network from chasing its own changing estimates','To store transitions','To compute the advantage'],a:1,why:'θ⁻ is updated only every C steps, which stabilizes training.'},
+{q:'Double DQN reduces…',o:['Variance of rewards','Overestimation bias from taking a max over noisy estimates','Memory use','The number of actions'],a:1,why:'Selection by the online network, evaluation by the target network.'},
+{q:'Why does prioritized replay need importance-sampling weights?',o:['To speed up sampling','Because non-uniform sampling changes the data distribution and would bias the gradient','To prioritize small TD errors','They are optional decorations'],a:1,why:'w_i = (1/(N·P(i)))^β corrects the bias, with β annealed to 1.'},
+{q:'The dueling architecture computes Q as…',o:['V(s)·A(s,a)','V(s) + A(s,a) − mean_a A(s,a)','max_a A(s,a)','A(s,a) − V(s)'],a:1,why:'Subtracting the mean advantage makes the decomposition identifiable.'},
+{q:'In the Rainbow ablations, which components were the most important?',o:['Dueling and Double Q','Prioritized replay and multi-step returns','Noisy nets only','Reward clipping'],a:1,why:'Removing PER or n-step caused the largest drops; distributional RL came next.'},
+{q:'What do noisy nets replace?',o:['Experience replay','ε-greedy exploration, with learned, state-dependent parameter noise','The target network','The optimizer'],a:1,why:'Learned σ lets the agent decide where to explore.'}
+]});
+
+/* ---------- recaps for new lessons ---------- */
+RECAP('adamw',[
+ 'Adam = momentum (m) + per-parameter RMS scaling (v) + bias correction (divide by 1 − βᵗ).',
+ 'For SGD, L2 regularization = weight decay. For Adam they differ: L2 decay gets divided by √v̂, so large-gradient weights are barely regularized.',
+ 'AdamW decouples: θ ← θ − η(m̂/(√v̂+ε) + λθ). Same relative shrink for every weight; bias correction and β, ε defaults unchanged.',
+ 'λ = 0 ⇒ AdamW = Adam. Benefits: better generalization, η and λ easier to tune separately, works with schedules.'],
+ [['training-networks','Momentum, RMSProp, Adam and schedules'],['regression','L2 / ridge as a penalty on weights'],['bayesian-learning','Weight decay as a Gaussian prior (MAP)']]);
+RECAP('manifold-learning',[
+ 'Real high-D data often lie near a low-D curved manifold; linear methods cut across its folds.',
+ 'Isomap = k-NN graph + shortest paths (geodesics) + classical MDS; keeps global shape; sensitive to k (short circuits vs disconnection).',
+ 'LLE keeps local linear reconstruction weights; Laplacian eigenmaps keep neighbors close; spectral clustering = Laplacian embedding + k-means.',
+ 't-SNE: perplexity-calibrated Gaussian P, Student-t Q, minimize KL(P‖Q); great pictures, but sizes and gaps are not meaningful, no transform.',
+ 'UMAP: fuzzy graph + cross-entropy; faster, more global structure, has transform(); neither needs [0, 1] scaling.'],
+ [['feature-transformation','PCA, ICA, RP: the linear methods'],['clustering','Spectral clustering and clustering after reduction'],['information-theory','KL divergence and cross-entropy objectives']]);
+RECAP('rainbow-dqn',[
+ 'DQN: neural Q-function + experience replay + target network; targets y = r + γ max Q(s′, ·; θ⁻).',
+ 'Double DQN: select with θ, evaluate with θ⁻ ⇒ less overestimation.',
+ 'PER: sample ∝ |δ|^α, correct with importance weights. Dueling: Q = V + A − mean A. n-step: faster credit, more variance.',
+ 'C51: categorical return distribution on 51 atoms with projected Bellman update. Noisy nets: learned exploration noise.',
+ 'Rainbow ablation: PER and multi-step matter most, then distributional; dueling and double least.'],
+ [['q-learning','The tabular algorithm DQN approximates'],['training-networks','The optimizers that train the Q-network'],['mdps','Bellman targets and the role of γ']]);
+
+/* ---------- formulas + glossary additions ---------- */
+(function(){const f=LESSONS.find(l=>l.id==='formulas'); if(!f) return; f.html+=`<h2>Added for the Fall 2026 syllabus</h2>
+<div class="tbl"><table><tr><th>Concept</th><th>Formula</th><th>Reminder</th></tr>
+<tr><td>Adam moments</td><td class="mono">m = β₁m + (1−β₁)g;  v = β₂v + (1−β₂)g²</td><td class="wrap">m̂ = m/(1−β₁ᵗ), v̂ = v/(1−β₂ᵗ)</td></tr>
+<tr><td>AdamW</td><td class="mono">θ ← θ − η(m̂/(√v̂+ε) + λθ)</td><td class="wrap">Decay outside the adaptive step</td></tr>
+<tr><td>Adam + L2 decay</td><td class="mono">≈ ηλθᵢ/√v̂ᵢ</td><td class="wrap">Uneven: why AdamW exists</td></tr>
+<tr><td>Classical MDS</td><td class="mono">B = −½ J D⁽²⁾ J;  Y = V Λ<sup>½</sup></td><td class="wrap">Isomap feeds geodesic D</td></tr>
+<tr><td>t-SNE</td><td class="mono">q<sub>ij</sub> ∝ (1+‖yᵢ−yⱼ‖²)⁻¹;  min KL(P‖Q)</td><td class="wrap">Perplexity = 2^H</td></tr>
+<tr><td>DQN target</td><td class="mono">r + γ max<sub>a′</sub> Q(s′,a′;θ⁻)</td><td class="wrap">Replay + target net</td></tr>
+<tr><td>Double DQN</td><td class="mono">r + γ Q(s′, argmax Q(s′,·;θ); θ⁻)</td><td class="wrap">Select vs evaluate</td></tr>
+<tr><td>PER</td><td class="mono">P(i) ∝ |δᵢ|^α;  wᵢ = (N·P(i))^−β</td><td class="wrap">β → 1</td></tr>
+<tr><td>Dueling</td><td class="mono">Q = V + A − mean A</td><td class="wrap">Identifiable</td></tr>
+<tr><td>n-step</td><td class="mono">Σ γᵏ r<sub>t+k+1</sub> + γⁿ max Q(s<sub>t+n</sub>,·)</td><td class="wrap">Faster credit, more variance</td></tr>
+<tr><td>C51</td><td class="mono">zᵢ = V<sub>min</sub> + iΔz, Δz = (V<sub>max</sub>−V<sub>min</sub>)/(N−1)</td><td class="wrap">N = 51, project, cross-entropy</td></tr></table></div>`})();
+if(typeof GLOSS!=='undefined') GLOSS.push(
+ ['AdamW','ro','Adam with decoupled weight decay: θ ← θ − η(m̂/(√v̂+ε) + λθ).'],
+ ['Bias correction','ro','Dividing Adam\'s moment estimates by 1 − βᵗ to undo their initial pull toward zero.'],
+ ['Weight decay','ro','Shrinking weights each step by a factor (1 − ηλ); equal to L2 regularization only for plain SGD.'],
+ ['Manifold hypothesis','ul','High-dimensional data lie near a low-dimensional curved surface.'],
+ ['Geodesic distance','ul','Distance measured along the manifold; Isomap approximates it with graph shortest paths.'],
+ ['Isomap','ul','k-NN graph + shortest-path distances + classical MDS.'],
+ ['LLE','ul','Locally linear embedding: keep each point\'s neighbor reconstruction weights in the embedding.'],
+ ['t-SNE','ul','Embedding that matches neighbor probabilities (Gaussian in high-D, Student-t in low-D) by minimizing KL.'],
+ ['UMAP','ul','Fuzzy-graph embedding optimized with cross-entropy; faster than t-SNE, supports new points.'],
+ ['Perplexity','ul','2^entropy of a point\'s neighbor distribution in t-SNE; roughly the number of effective neighbors.'],
+ ['DQN','rl','Deep Q-network: neural Q-function trained with experience replay and a target network.'],
+ ['Experience replay','rl','Buffer of past transitions sampled at random for training.'],
+ ['Double DQN','rl','Target uses the online network to choose the action and the target network to value it.'],
+ ['Prioritized replay','rl','Sampling transitions in proportion to TD error, with importance-sampling correction.'],
+ ['Dueling network','rl','Q-head split into V(s) and A(s,a) streams.'],
+ ['Distributional RL (C51)','rl','Learning a categorical distribution of returns over 51 atoms.'],
+ ['Noisy nets','rl','Linear layers with learned parameter noise, used for exploration.'],
+ ['Rainbow','rl','DQN combined with double Q, PER, dueling, n-step, distributional RL and noisy nets.']);
+
+/* ---------- restructure to the Fall 2026 syllabus ---------- */
+(function(){
+  const m=MODULES.find(x=>x.id==='ro'); m.title='Optimization & Uncertainty';
+  ['training-networks','information-theory','bayesian-learning','bayesian-inference','adamw'].forEach(id=>{const l=LESSONS.find(x=>x.id===id); if(l) l.mod='ro'});
+  const tn=LESSONS.find(x=>x.id==='training-networks'); if(tn) tn.title='Optimizers, regularization and uncertainty';
+  const order={intro:['what-is-ml'],sl:['decision-trees','regression','evaluation','neural-networks','nearest-neighbors','boosting','svm','learning-theory'],
+    ro:['randomized-optimization','training-networks','adamw','information-theory','bayesian-learning','bayesian-inference'],
+    ul:['clustering','expectation-maximization','feature-selection','feature-transformation','manifold-learning'],
+    rl:['mdps','q-learning','game-theory','rainbow-dqn'],
+    review:['problem-set','connections','formulas','practice-exam','review-mistakes','glossary']};
+  const out=[]; MODULES.forEach(md=>{(order[md.id]||[]).forEach(id=>{const l=LESSONS.find(x=>x.id===id); if(l&&!out.includes(l)) out.push(l)}); LESSONS.filter(l=>l.mod===md.id&&!out.includes(l)).forEach(l=>out.push(l))});
+  LESSONS.filter(l=>!out.includes(l)).forEach(l=>out.push(l)); LESSONS.length=0; out.forEach(l=>LESSONS.push(l));
+  const w=LESSONS.find(x=>x.id==='what-is-ml'); if(w) w.html=w.html.replace(/Unit 2 \(randomized optimization\)[^.]*\./,'Unit 2 (optimization and uncertainty) covers randomized optimization, how neural networks are actually optimized (Adam and AdamW), information theory, and Bayesian learning and inference.').replace(/Unit 3 \(unsupervised learning\)[^.]*\./,'Unit 3 (unsupervised learning) covers clustering, mixture models, feature selection, feature transformation and manifold learning.').replace(/Unit 4 \(reinforcement learning\)[^.]*\./,'Unit 4 (reinforcement learning) covers Markov decision processes, Q-learning, game theory and the DQN family up to Rainbow.');
+  const gt=LESSONS.find(x=>x.id==='game-theory'); if(gt) gt.title='Game theory (and game theory continued)';
+})();
+
 document.getElementById('navToggle').addEventListener('click',e=>{const s=document.getElementById('side'); s.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded',s.classList.contains('open'))});
 route();
 </script>
