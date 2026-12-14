@@ -3251,6 +3251,21 @@ details.sol > summary:focus-visible{outline:2px solid var(--accent);outline-offs
 .mini figure canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
 .mini figcaption{font-size:.78rem;color:var(--muted);margin-top:4px;line-height:1.35}
 @media (max-width:620px){.mini.c3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat b{overflow-wrap:anywhere}
+.umap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;position:relative}
+.umap > div{position:relative;min-width:0;border:1.5px solid var(--ink);border-radius:12px;padding:16px 16px 14px;background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.umap > div:nth-child(even){background:var(--sunk);border-color:var(--line)}
+.umap > div:not(:last-child)::after{content:"";position:absolute;right:-24px;top:50%;width:20px;height:2px;background:var(--muted)}
+.umap > div:not(:last-child)::before{content:"";position:absolute;right:-26px;top:calc(50% - 5px);border:6px solid transparent;border-left-color:var(--muted);border-right:0}
+.umap .u{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;color:var(--muted)}
+.umap b{font-family:var(--f-display);font-size:1.12rem;line-height:1.2;text-wrap:balance}
+.umap p{margin:0;font-size:.9rem;color:var(--muted);line-height:1.4}
+.umap code{margin-top:auto;padding-top:6px;font-family:var(--f-mono);color:var(--accent);font-weight:600}
+@media (max-width:1100px){.umap{grid-template-columns:repeat(2,minmax(0,1fr))} .umap > div:nth-child(2)::after,.umap > div:nth-child(2)::before{display:none}}
+@media (max-width:520px){.umap{grid-template-columns:1fr;gap:22px} .umap > div:not(:last-child)::after{right:auto;left:28px;top:auto;bottom:-20px;width:2px;height:16px;display:block} .umap > div:not(:last-child)::before{right:auto;left:23px;top:auto;bottom:-22px;border:6px solid transparent;border-top-color:var(--muted);border-bottom:0;display:block}}
+.mini.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:700px){.mini.c5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:420px){.mini.c5{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gridv{display:grid;grid-template-columns:repeat(3,64px);gap:4px;margin:8px 0}
 .gridv div{height:56px;border-radius:6px;background:var(--sunk);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:.95rem;font-variant-numeric:tabular-nums}
 .gridv div small{font-size:.66rem;color:var(--muted)}
@@ -3316,6 +3331,9 @@ function miniCanvas(fig,W,H){const c=canvas(fig,W,H); return c}
 function drawLab(c,P,lab,opt={}){const {ctx,W,H}=c; paper(ctx,W,H,20); const cols=[css('c1'),css('c2'),css('c3'),css('c4')];
   if(opt.gmm){opt.gmm.mu.forEach((m,j)=>{const [a,b,cc]=opt.gmm.S[j]; const tr=a+cc, det=a*cc-b*b, l1=tr/2+Math.sqrt(Math.max(0,tr*tr/4-det)), l2=tr/2-Math.sqrt(Math.max(0,tr*tr/4-det)); const ang=Math.atan2(l1-a,b||1e-9); ctx.strokeStyle=rgba(cols[j],0.7); ctx.lineWidth=1.4; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.ellipse(m.x*W,m.y*H,2*Math.sqrt(l1)*W,2*Math.sqrt(Math.max(l2,1e-6))*H,Math.abs(b)<1e-9?(a>=cc?0:Math.PI/2):ang,0,7); ctx.stroke(); ctx.setLineDash([])})}
   P.forEach((p,i)=>{ctx.fillStyle=cols[lab[i]%4]; ctx.strokeStyle=css('surface'); ctx.lineWidth=1; ctx.beginPath(); if(lab[i]%2) ctx.rect(p.x*W-3.4,p.y*H-3.4,6.8,6.8); else ctx.arc(p.x*W,p.y*H,3.6,0,7); ctx.fill(); ctx.stroke()})}
+
+homeMap=function(fig){fig.classList.remove('dg'); fig.style.margin='1.4rem 0';
+  fig.innerHTML='<div class="umap" role="list" aria-label="Course map">'+[['Unit 1','Supervised','Learn a function from labeled examples','x → y'],['Unit 2','Optimization & uncertainty','Search, optimizers, information and probability','max f(x)'],['Unit 3','Unsupervised','Find structure in unlabeled data','x → groups'],['Unit 4','Reinforcement','Learn to act from rewards','s → a']].map(([u,t,d,c])=>'<div role="listitem"><span class="u">'+u.toUpperCase()+'</span><b>'+t+'</b><p>'+d+'</p><code>'+c+'</code></div>').join('')+'</div><figcaption style="font-size:.84rem;color:var(--muted);margin-top:12px;line-height:1.5">The course moves from learning with a teacher (labels), to optimizing and reasoning under uncertainty, to learning with no teacher, to learning from consequences.</figcaption>'};
 
 /* ===================== v4: NEW LESSONS ===================== */
 
