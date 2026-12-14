@@ -3695,6 +3695,181 @@ if(typeof GLOSS!=='undefined') GLOSS.push(
   const gt=LESSONS.find(x=>x.id==='game-theory'); if(gt) gt.title='Game theory (and game theory continued)';
 })();
 
+/* ===================== ELI5 · HIỂU NHANH BẰNG TIẾNG VIỆT ===================== */
+(function(){const s=document.createElement('style'); s.textContent=`
+details.eli5{margin:22px 0 10px;border:1.5px solid var(--c3);border-radius:12px;background:var(--surface);overflow:hidden}
+details.eli5 > summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 18px;background:color-mix(in srgb,var(--c3) 14%,var(--surface))}
+details.eli5 > summary::-webkit-details-marker{display:none}
+details.eli5 > summary b{font-family:var(--f-display);font-size:1.08rem}
+details.eli5 > summary .eyebrow{color:var(--c3);font-weight:600}
+details.eli5 > summary .tg{margin-left:auto;font-size:.8rem;color:var(--muted)}
+details.eli5[open] > summary .tg::after{content:"Thu gọn ▴"} details.eli5:not([open]) > summary .tg::after{content:"Mở ra ▾"}
+details.eli5 > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.eli5-b{padding:6px 18px 16px}
+.eli5-b .one{font-size:1.08rem;font-weight:500;margin:.6rem 0 .2rem;max-width:68ch}
+.eli5-b h4{font-family:var(--f-display);font-size:.98rem;margin:1rem 0 .3rem}
+.eli5-b p,.eli5-b li{max-width:68ch}
+.eli5-b .vd{background:var(--sunk);border-radius:8px;padding:10px 14px;margin:.4rem 0}
+.eli5-b .vd p{margin:.3rem 0}
+.eli5-b .vd .mono{font-size:.88rem}
+.eli5-b .nho{margin:.3rem 0 0;padding-left:1.2rem}
+.eli5-b .tu{display:flex;flex-wrap:wrap;gap:6px;margin-top:.4rem}
+.eli5-b .tu span{font-size:.82rem;padding:3px 9px;border-radius:99px;background:var(--sunk)}
+.eli5-b .tu span b{font-family:var(--f-mono);font-weight:600;font-size:.78rem;color:var(--accent)}
+`; document.head.appendChild(s)})();
+
+const ELI5={
+'what-is-ml':{one:'Machine learning là cho máy <b>tự rút ra quy luật từ ví dụ</b>, thay vì mình ngồi viết từng luật.',
+doi:'<p>Dạy trẻ con nhận ra con chó: bạn không đọc định nghĩa "4 chân, có đuôi, sủa…" mà chỉ cho bé xem 20 con chó và 20 con mèo. Bé tự rút ra cách phân biệt. Đó là <b>supervised learning</b> (có người chỉ đáp án). Đưa bé một rổ đồ chơi lộn xộn, bé tự xếp thành nhóm giống nhau: <b>unsupervised</b> (không ai nói đáp án). Bé tập đi xe đạp, ngã thì đau, đi được thì vui: <b>reinforcement learning</b> (học từ thưởng/phạt).</p>',
+so:'<p>Thấy (1, 1), (2, 4), (3, 9). Quy luật là y = x²? Hay một đường ngoằn ngoèo nào đó cũng đi qua 3 điểm này? Dữ liệu không tự trả lời được. Thứ giúp máy chọn là <b>inductive bias</b>: một giả định có sẵn, ví dụ "ưu tiên đường đơn giản".</p>',
+nho:['3 loại: supervised (có nhãn), unsupervised (không nhãn), reinforcement (có thưởng, thường đến muộn).','Classification ra <b>nhóm</b> (spam/không spam); regression ra <b>số</b> (giá nhà).','Không bao giờ chấm điểm mô hình trên dữ liệu đã dùng để học: phải có <b>test set</b> riêng.','Restriction bias = được phép chọn những hàm nào; preference bias = trong số đó thích hàm nào hơn.'],
+tu:[['instance','một mẫu dữ liệu'],['label','nhãn / đáp án'],['hypothesis','giả thuyết = một hàm ứng viên'],['generalization','khả năng làm đúng trên dữ liệu mới'],['inductive bias','giả định có sẵn của thuật toán']]},
+
+'decision-trees':{one:'Cây quyết định là trò <b>"hỏi đáp 20 câu"</b>: mỗi nút hỏi một câu, đi theo câu trả lời cho tới khi ra kết luận.',
+doi:'<p>Bác sĩ khám: "Có sốt không?" → có → "Ho không?" → có → "Khó thở không?"… Câu hỏi hay nhất phải hỏi <b>trước</b>: câu chia bệnh nhân thành các nhóm "rõ ràng" nhất. Độ "lộn xộn" của một nhóm được đo bằng <b>entropy</b>: nhóm toàn người bệnh thì entropy = 0 (chắc chắn), nhóm nửa bệnh nửa khỏe thì entropy = 1 (mơ hồ nhất).</p>',
+so:'<p>14 ngày, 9 ngày đi chơi tennis, 5 ngày không.</p><p class="mono">Entropy gốc = −(9/14)log₂(9/14) − (5/14)log₂(5/14) ≈ 0.94</p><p>Hỏi "Trời thế nào?": Nắng (2 có/3 không), Âm u (4 có/0 không), Mưa (3 có/2 không). Nhánh Âm u sạch tinh (entropy 0), nên câu hỏi này làm giảm lộn xộn nhiều nhất: <b>information gain ≈ 0.25</b>, cao nhất ⇒ đặt "Trời thế nào?" ở gốc.</p>',
+nho:['Information gain = entropy trước − entropy trung bình sau khi chia. Chọn thuộc tính có gain <b>lớn nhất</b>.','ID3 thích cây <b>ngắn</b>, câu hỏi tốt nằm gần gốc.','Cây quá sâu sẽ học thuộc nhiễu (overfit) ⇒ cắt tỉa (pruning) bằng tập validation.','Regression tree: lá dự đoán <b>trung bình</b> các giá trị trong lá.'],
+tu:[['entropy','độ hỗn loạn'],['information gain','lượng thông tin thu được'],['pruning','cắt tỉa cây'],['leaf','lá (nút kết luận)'],['overfitting','học thuộc lòng, quá khớp']]},
+
+'regression':{one:'Regression là <b>vẽ đường khớp nhất qua các điểm</b> để đoán ra một con số.',
+doi:'<p>Bạn ghi lại diện tích và giá của 50 căn nhà, rồi kẻ một đường thẳng "đi giữa" các điểm. Nhà mới 80 m² thì nhìn đường đó để đoán giá. "Khớp nhất" nghĩa là tổng <b>bình phương</b> khoảng cách từ các điểm tới đường là nhỏ nhất.</p><p>Nếu dùng đường cong quá phức tạp, nó sẽ uốn éo đi qua <b>đúng từng điểm</b>, kể cả điểm nhiễu: điểm luyện tập thì tuyệt đối, nhưng gặp nhà mới lại đoán sai bét. Như học sinh học thuộc đáp án đề cũ mà không hiểu bài.</p>',
+so:'<p>Ba căn nhà giá 2, 4, 9 (tỷ). Nếu chỉ được đoán <b>một con số</b> cho mọi nhà thì nên đoán bao nhiêu để sai số bình phương nhỏ nhất? Đáp án: <b>trung bình = 5</b>.</p>',
+nho:['Sai số huấn luyện luôn giảm khi mô hình phức tạp hơn; sai số test giảm rồi <b>tăng lại</b> (hình chữ U).','Bias cao = quá đơn giản (underfit); variance cao = quá nhạy với dữ liệu (overfit).','Chọn độ phức tạp bằng <b>cross-validation</b>, không bằng test set.','Regularization (ridge λΣw²) phạt trọng số lớn ⇒ đường mượt hơn.'],
+tu:[['least squares','bình phương tối thiểu'],['underfitting','mô hình quá đơn giản'],['bias / variance','độ lệch / độ dao động'],['cross-validation','kiểm định chéo'],['regularization','điều chuẩn, phạt độ phức tạp']]},
+
+'evaluation':{one:'Đánh giá mô hình là <b>đếm đúng loại sai</b>, chứ không chỉ nhìn tỷ lệ đúng chung.',
+doi:'<p>Máy dò bom ở sân bay: báo nhầm vali thường là bom (false positive) chỉ phiền chút, còn bỏ sót bom thật (false negative) là thảm họa. Một máy lúc nào cũng nói "không có bom" sẽ đúng 99.99%, nhưng vô dụng. Vì vậy cần <b>precision</b> (khi báo có bom, có đúng không?) và <b>recall</b> (trong các quả bom thật, tìm được bao nhiêu?).</p>',
+so:'<p>TP = 40 (bắt đúng), FN = 20 (bỏ sót), FP = 10 (báo nhầm), TN = 930.</p><p class="mono">Accuracy = 970/1000 = 97% · Precision = 40/50 = 80% · Recall = 40/60 = 67%</p><p>97% nghe rất đẹp, nhưng thực ra bỏ sót tới 1/3 số ca thật.</p>',
+nho:['Dữ liệu lệch lớp ⇒ accuracy đánh lừa; xem precision, recall, F1.','ROC/AUC: AUC = 0.5 là đoán bừa, 1.0 là xếp hạng hoàn hảo.','Learning curve: hai đường cùng cao và sát nhau = bias; cách xa nhau = variance.','Chuẩn hóa / chọn feature phải làm <b>trong</b> từng fold, nếu không sẽ bị rò rỉ dữ liệu (leakage).'],
+tu:[['precision','độ chính xác khi báo dương'],['recall','độ bao phủ, tỷ lệ tìm ra'],['confusion matrix','ma trận nhầm lẫn'],['data leakage','rò rỉ dữ liệu'],['learning curve','đường cong học']]},
+
+'neural-networks':{one:'Một neuron là <b>một cái cân</b>: cộng các tín hiệu có trọng số, vượt ngưỡng thì "bật". Ghép nhiều neuron thành lớp thì vẽ được mọi đường biên.',
+doi:'<p>Quyết định có đi xem phim không: phim hay (+3), bạn rủ (+2), trời mưa (−2), mai thi (−4). Cộng lại ≥ 1 thì đi. Đó chính là một <b>perceptron</b>. Một perceptron chỉ vẽ được <b>một đường thẳng</b>, nên không làm được XOR ("đi nếu đúng một trong hai bạn rủ, đi cả hai thì không"). Muốn làm XOR phải thêm một lớp ẩn.</p><p>Học = chỉnh trọng số cho bớt sai. <b>Backpropagation</b> giống tìm thủ phạm trong dây chuyền: lỗi ở đầu ra được chia ngược về từng trọng số, theo mức độ mỗi trọng số góp phần gây ra nó.</p>',
+so:'<p>Cổng AND: w₁ = w₂ = 0.5, ngưỡng 0.75. Đầu vào (1, 1): 0.5 + 0.5 = 1 ≥ 0.75 ⇒ 1. Đầu vào (1, 0): 0.5 &lt; 0.75 ⇒ 0. Hạ ngưỡng xuống 0.25 là thành cổng OR.</p>',
+nho:['Perceptron rule chỉ hội tụ khi dữ liệu <b>tách được bằng đường thẳng</b>; gradient descent thì luôn hội tụ (về cực tiểu địa phương).','Sigmoid thay cho bậc thang để <b>đạo hàm được</b>: σ′ = σ(1 − σ).','Một lớp ẩn xấp xỉ được mọi hàm liên tục ⇒ rất dễ overfit.','Khởi tạo trọng số nhỏ và ngẫu nhiên; trọng số lớn ⇒ hàm phức tạp.'],
+tu:[['perceptron','neuron có ngưỡng'],['weight','trọng số'],['hidden layer','lớp ẩn'],['backpropagation','lan truyền ngược'],['local minimum','cực tiểu địa phương']]},
+
+'nearest-neighbors':{one:'k-NN: <b>"Gần mực thì đen"</b>. Muốn đoán một điểm mới, nhìn k hàng xóm gần nhất rồi làm theo số đông.',
+doi:'<p>Định giá căn nhà của bạn: tìm 5 căn giống nhất vừa bán gần đó rồi lấy giá trung bình. Không cần "học" gì trước, chỉ cần nhớ hết dữ liệu: đó là <b>lazy learning</b> (học lười). Học thì nhanh, nhưng mỗi lần hỏi phải đi so với cả kho dữ liệu nên chậm.</p><p>Bẫy: nếu một thuộc tính đo bằng triệu đồng (lương) và một thuộc tính đo bằng năm (tuổi), lương sẽ áp đảo khoảng cách. Phải <b>chuẩn hóa</b> trước.</p>',
+so:'<p>Dữ liệu (x → y): 1→2, 3→4, 6→10, 8→8. Hỏi x = 5 với k = 2. Khoảng cách: 4, 2, 1, 3 ⇒ hai hàng xóm gần nhất là x = 6 (y = 10) và x = 3 (y = 4) ⇒ dự đoán <b>(10 + 4)/2 = 7</b>.</p>',
+nho:['k nhỏ ⇒ biên răng cưa, dễ overfit; k lớn ⇒ biên mượt, dễ underfit.','Hàm khoảng cách chứa "kiến thức miền"; chọn sai thì k nào cũng hỏng.','<b>Curse of dimensionality</b>: càng nhiều chiều, các điểm càng xa nhau, cần dữ liệu tăng theo hàm mũ.','1-NN luôn có lỗi huấn luyện bằng 0, điều đó không nói gì về lỗi test.'],
+tu:[['k-nearest neighbors','k láng giềng gần nhất'],['lazy / eager learner','học lười / học chăm'],['distance metric','hàm khoảng cách'],['curse of dimensionality','lời nguyền số chiều'],['normalize','chuẩn hóa thang đo']]},
+
+'boosting':{one:'Boosting là <b>hội đồng các "học sinh trung bình"</b>: mỗi người chỉ hơn đoán bừa một chút, nhưng người sau tập trung sửa đúng những câu người trước làm sai.',
+doi:'<p>Một lớp luyện thi: em A làm đề, sai câu 3, 7, 9. Thầy bảo em B tập trung luyện chính các câu đó. Em B lại sai vài câu khác, thì em C luyện các câu đó… Cuối cùng cả nhóm <b>bỏ phiếu có trọng số</b>: em nào làm tốt hơn được tính nhiều phiếu hơn. Đó là AdaBoost.</p><p><b>Bagging</b> thì khác: mỗi em học một bản đề rút ngẫu nhiên, rồi lấy trung bình. Trung bình nhiều ý kiến độc lập thì bớt "dao động" (giảm variance).</p>',
+so:'<p>Một bộ phân loại yếu sai 30% (ε = 0.3) ⇒ số phiếu α = ½·ln(0.7/0.3) ≈ <b>0.42</b>. Những câu nó làm sai được tăng trọng số (nhân e^0.42 ≈ 1.53), câu làm đúng bị giảm (nhân 0.65), rồi chuẩn hóa lại.</p>',
+nho:['Weak learner: lỗi ≤ ½ − γ trên <b>mọi</b> phân phối dữ liệu.','α = ½ ln((1 − ε)/ε): sai ít ⇒ phiếu nặng; ε = 0.5 ⇒ α = 0.','Lỗi huấn luyện giảm theo hàm mũ; boosting ít overfit nhờ margin tăng dần.','Boosting sợ <b>nhãn sai (nhiễu)</b>; bagging/random forest bền hơn.'],
+tu:[['ensemble','tổ hợp nhiều mô hình'],['weak learner','bộ học yếu'],['bagging','lấy mẫu lặp rồi lấy trung bình'],['margin','biên độ tự tin'],['random forest','rừng ngẫu nhiên']]},
+
+'svm':{one:'SVM chọn đường phân cách sao cho <b>con đường trống giữa hai nhóm rộng nhất</b>.',
+doi:'<p>Hai làng ở hai bên, bạn phải làm một con đường ngăn cách. Có vô số chỗ đặt đường, nhưng an toàn nhất là con đường <b>rộng nhất</b> có thể, cách đều nhà gần nhất của cả hai làng. Những ngôi nhà nằm sát mép đường gọi là <b>support vectors</b>: chỉ chúng quyết định đường nằm ở đâu, các nhà khác dời đi cũng không ảnh hưởng.</p><p>Khi không có đường thẳng nào tách được (một làng bao quanh làng kia), <b>kernel trick</b> giống như nâng làng ở giữa lên cao: nhìn trong không gian 3 chiều thì một mặt phẳng lại cắt được.</p>',
+so:'<p>w = (3, 4) ⇒ ‖w‖ = 5 ⇒ độ rộng con đường = 2/‖w‖ = <b>0.4</b>. Muốn đường rộng hơn thì phải làm ‖w‖ nhỏ đi: SVM giải bài toán "minimize ½‖w‖²".</p>',
+nho:['Margin = 2/‖w‖; chỉ các support vector có α &gt; 0.','Bài toán lồi (quadratic programming) ⇒ không bị kẹt cực tiểu địa phương.','Kernel thay tích vô hướng xᵀy bằng K(x, y); RBF với γ lớn ⇒ rất "cục bộ", dễ overfit.','C lớn ⇒ đường hẹp, ít chấp nhận vi phạm (low bias, high variance).'],
+tu:[['margin','khoảng cách lề'],['support vector','vector hỗ trợ (điểm sát lề)'],['kernel','hàm nhân'],['soft margin','lề mềm, cho phép vi phạm'],['hinge loss','hàm mất mát bản lề']]},
+
+'learning-theory':{one:'Lý thuyết học trả lời câu hỏi: <b>cần bao nhiêu ví dụ</b> thì mới tin được mô hình mình học ra?',
+doi:'<p>Bạn tuyển nhân viên bằng một bài test. Nếu chỉ hỏi 2 câu, người đoán bừa cũng có thể đúng hết. Hỏi 50 câu thì rất khó đoán mò mà đúng cả 50. Số câu cần hỏi phụ thuộc vào: bạn chấp nhận sai tới đâu (<b>ε</b>), bạn muốn chắc chắn tới mức nào (<b>δ</b>), và có bao nhiêu "kiểu ứng viên" (<b>|H|</b>).</p><p><b>VC dimension</b> đo "độ linh hoạt" của một loại mô hình: số điểm lớn nhất mà nó có thể chia theo <b>mọi kiểu gán nhãn</b>. Một đường thẳng trong mặt phẳng chia được mọi kiểu cho 3 điểm (đặt thành tam giác), nhưng không làm được với 4 điểm (kiểu XOR).</p>',
+so:'<p>|H| = 2¹⁰ = 1024, ε = 0.1, δ = 0.2:</p><p class="mono">m ≥ (1/ε)(ln|H| + ln(1/δ)) = 10 × (6.93 + 1.61) ≈ 86 ví dụ</p>',
+nho:['PAC: với xác suất ≥ 1 − δ, lỗi thật ≤ ε.','Haussler: m ≥ (1/ε)(ln|H| + ln(1/δ)), số mẫu tăng theo <b>log</b> |H| nhưng tăng <b>tuyến tính</b> theo 1/ε.','Chứng minh VC ≥ d: tìm <b>một</b> bộ d điểm bị shatter; VC &lt; d + 1: <b>mọi</b> bộ d + 1 điểm đều không bị shatter.','Đường thẳng trong d chiều: VC = d + 1. Học được (PAC) ⇔ VC hữu hạn.'],
+tu:[['PAC','đúng gần đúng, với xác suất cao'],['version space','tập giả thuyết khớp dữ liệu'],['shatter','chia được theo mọi cách gán nhãn'],['sample complexity','số mẫu cần thiết'],['true error','lỗi thật trên dữ liệu mới']]},
+
+'randomized-optimization':{one:'Tối ưu ngẫu nhiên là <b>đi tìm đỉnh núi cao nhất trong sương mù</b>, khi không có bản đồ (không có đạo hàm).',
+doi:'<p><b>Hill climbing</b>: cứ bước sang chỗ cao hơn bên cạnh, hết chỗ cao hơn thì dừng. Dễ bị kẹt trên một ngọn đồi nhỏ. <b>Random restart</b>: bị kẹt thì nhảy dù xuống chỗ khác làm lại. <b>Simulated annealing</b>: lúc đầu "nóng tính", thỉnh thoảng chịu đi xuống dốc để thoát đồi nhỏ, càng về sau càng "nguội", chỉ đi lên. <b>Genetic algorithm</b>: nuôi cả một đàn lời giải, cho các lời giải tốt "lai" với nhau và thỉnh thoảng đột biến. <b>MIMIC</b>: ghi nhớ "các lời giải tốt thường trông như thế nào" (một phân phối xác suất) rồi lấy mẫu từ đó.</p>',
+so:'<p>Simulated annealing, bước đi làm điểm giảm 2 (Δ = −2): nhiệt độ T = 4 ⇒ xác suất chấp nhận e^(−2/4) ≈ <b>61%</b>; T = 0.5 ⇒ e^(−4) ≈ <b>2%</b>. Nóng thì liều, nguội thì cẩn thận.</p>',
+nho:['T → 0: SA thành hill climbing; T → ∞: đi ngẫu nhiên.','Crossover chỉ có ích khi các "khối tốt" nằm gần nhau trong chuỗi mã hóa.','MIMIC: <b>ít lần đánh giá</b> hàm mục tiêu nhưng mỗi vòng rất tốn thời gian ⇒ hợp khi đánh giá đắt.','So sánh thuật toán theo cả số lần đánh giá lẫn thời gian chạy, chạy nhiều seed.'],
+tu:[['fitness function','hàm đánh giá độ tốt'],['local optimum','đỉnh cục bộ'],['simulated annealing','mô phỏng tôi luyện'],['crossover / mutation','lai ghép / đột biến'],['basin of attraction','vùng hút về một đỉnh']]},
+
+'training-networks':{one:'Có gradient rồi thì còn phải biết <b>bước đi bao xa, đi kiểu gì</b> và làm sao để mô hình không tự tin quá mức.',
+doi:'<p>Đi xuống thung lũng hẹp và dài: bước to quá thì nhảy qua lại hai bên vách, bước nhỏ quá thì đi mãi không tới. <b>Momentum</b> giống quả bóng lăn: có đà, nên các cú lắc qua lại triệt tiêu nhau, còn hướng xuống dốc thì cứ tăng tốc. <b>Adam</b> còn cho mỗi tham số một "cỡ bước" riêng.</p><p><b>Calibration</b>: một mô hình nói "chắc 90%" thì đúng là nó phải đúng khoảng 90% số lần. Mạng neural thường <b>tự tin quá mức</b>; temperature scaling sửa điều đó mà không làm thay đổi đáp án.</p>',
+so:'<p>Hàm f(w) = 2w² có độ cong c = 4. Gradient descent sẽ <b>phân kỳ</b> nếu learning rate η &gt; 2/c = <b>0.5</b>.</p>',
+nho:['Mini-batch SGD là mặc định; learning rate là núm quan trọng nhất.','Momentum: v ← βv − ηg; Adam = momentum + RMSProp + bias correction.','Chống overfit: weight decay, early stopping, dropout, thêm dữ liệu.','Aleatoric = nhiễu sẵn có (không giảm được); epistemic = thiếu hiểu biết (giảm khi có thêm dữ liệu).'],
+tu:[['learning rate','tốc độ học, cỡ bước'],['epoch','một lượt qua hết dữ liệu'],['early stopping','dừng sớm'],['dropout','tắt ngẫu nhiên neuron khi train'],['calibration','độ tin cậy khớp thực tế']]},
+
+'adamw':{one:'AdamW sửa một lỗi nhỏ mà quan trọng của Adam: <b>tách việc "giảm cân" cho trọng số ra khỏi bước học thích nghi</b>.',
+doi:'<p>Hình dung mỗi trọng số là một người, và weight decay là "thuế" bắt mọi người giảm cân một chút mỗi ngày. Adam chia bước đi của mỗi người cho √v̂ (độ lớn gradient trung bình của người đó). Nếu nhét thuế vào gradient (Adam + L2), thì thuế cũng bị chia cho √v̂: người có gradient lớn gần như <b>không phải đóng thuế</b>, người gradient nhỏ thì bị thu rất nặng. Thật bất công! <b>AdamW</b> thu thuế riêng, cùng một tỷ lệ cho mọi người: θ ← θ − ηλθ.</p>',
+so:'<p>Bước đầu tiên của Adam với g₁ = 2, β₁ = 0.9, β₂ = 0.999:</p><p class="mono">m₁ = 0.2 → m̂₁ = 0.2/0.1 = 2;  v₁ = 0.004 → v̂₁ = 0.004/0.001 = 4;  bước = η·2/√4 = η</p><p>Không có bias correction thì bước sẽ là η·0.2/√0.004 ≈ 3.2η, quá lớn.</p>',
+nho:['Với SGD thường: L2 regularization ≡ weight decay. Với Adam: <b>khác nhau</b>.','AdamW: θ ← θ − η(m̂/(√v̂ + ε) + λθ); m̂, v̂ chỉ tính từ gradient của loss.','weight_decay = 0 ⇒ AdamW giống hệt Adam; bias correction <b>vẫn giữ nguyên</b>.','Lợi ích: generalize tốt hơn, η và λ dễ chỉnh riêng rẽ hơn.'],
+tu:[['weight decay','suy giảm trọng số'],['L2 regularization','phạt bình phương trọng số'],['bias correction','hiệu chỉnh độ lệch ban đầu'],['moment','trung bình trượt của gradient'],['decoupled','tách rời']]},
+
+'information-theory':{one:'Thông tin = <b>độ bất ngờ</b>. Tin càng hiếm thì càng nhiều thông tin; entropy là độ bất ngờ trung bình.',
+doi:'<p>Tin "mai mặt trời mọc" chẳng có thông tin gì, vì ai cũng biết. Tin "mai có tuyết ở Sài Gòn" thì cực nhiều thông tin, vì rất hiếm. Đồng xu công bằng cần 1 bit để báo kết quả; đồng xu lúc nào cũng ra ngửa thì cần 0 bit.</p><p><b>Mutual information</b>: biết X giúp bớt mơ hồ về Y được bao nhiêu (biết trời có mây đen ⇒ bớt mơ hồ về chuyện mưa). <b>KL divergence</b>: số bit bị phí khi dùng cách mã hóa dành cho Q để gửi dữ liệu thật ra là của P.</p>',
+so:'<p>Chữ A (½), B (¼), C (¼). Mã hóa A = 0, B = 10, C = 11. Độ dài trung bình = ½·1 + ¼·2 + ¼·2 = <b>1.5 bit</b> = đúng bằng entropy.</p>',
+nho:['H(X) = −Σ p log₂ p; phân phối đều thì entropy lớn nhất.','I(X;Y) = H(Y) − H(Y|X); độc lập ⇔ I = 0.','KL ≥ 0, <b>không đối xứng</b>, nên không phải là khoảng cách.','Information gain trong cây quyết định chính là mutual information.'],
+tu:[['entropy','độ bất định trung bình'],['mutual information','thông tin tương hỗ'],['KL divergence','độ lệch giữa hai phân phối'],['cross-entropy','entropy chéo (hàm loss phân loại)'],['bit','đơn vị thông tin']]},
+
+'bayesian-learning':{one:'Học kiểu Bayes là <b>cập nhật niềm tin bằng bằng chứng</b>: niềm tin ban đầu × độ khớp của dữ liệu.',
+doi:'<p>Xét nghiệm một bệnh hiếm (0.8% dân số mắc). Xét nghiệm đúng 98% với người bệnh và 97% với người khỏe. Bạn ra kết quả dương tính: khả năng bạn bị bệnh thật chỉ khoảng <b>21%</b>! Vì người khỏe quá đông, nên 3% báo nhầm của họ vẫn nhiều hơn số người bệnh thật. Bỏ quên tỷ lệ gốc (prior) là <b>base-rate fallacy</b>.</p>',
+so:'<p class="mono">P(bệnh | +) = 0.98×0.008 / (0.98×0.008 + 0.03×0.992) = 0.00784 / 0.0376 ≈ 0.21</p>',
+nho:['P(h|D) = P(D|h)·P(h)/P(D): posterior ∝ likelihood × prior.','MAP dùng prior; ML bỏ prior (coi prior đều); dữ liệu càng nhiều thì hai cái càng giống nhau.','Nhiễu Gauss ⇒ ML = bình phương tối thiểu; nhãn 0/1 ⇒ ML = cross-entropy.','Bayes optimal classifier: cho mọi giả thuyết bỏ phiếu, trọng số = posterior.'],
+tu:[['prior','niềm tin ban đầu'],['likelihood','độ khớp của dữ liệu'],['posterior','niềm tin sau khi thấy dữ liệu'],['MAP / ML','hậu nghiệm cực đại / hợp lý cực đại'],['MDL','độ dài mô tả ngắn nhất']]},
+
+'bayesian-inference':{one:'Bayes net vẽ <b>ai ảnh hưởng tới ai</b>, nhờ vậy không cần lưu một bảng xác suất khổng lồ cho mọi tổ hợp.',
+doi:'<p>Chuông báo trộm kêu có thể do trộm, cũng có thể do động đất. Bình thường trộm và động đất chẳng liên quan gì nhau. Nhưng khi chuông đã kêu, nếu nghe đài báo có động đất, thì khả năng có trộm <b>giảm hẳn</b>, vì động đất đã "giải thích" tiếng chuông rồi. Hiện tượng này gọi là <b>explaining away</b>.</p><p><b>Naive Bayes</b> giả định "ngây thơ" rằng, khi đã biết loại email, các từ trong email không liên quan gì đến nhau. Giả định sai, nhưng phân loại vẫn thường đúng, và học thì chỉ cần <b>đếm</b>.</p>',
+so:'<p>10 email: 4 spam, 6 thường. Chữ "offer" có trong 3 email spam và 1 email thường. Email mới có "offer":</p><p class="mono">spam: 0.4 × 3/4 = 0.30 · thường: 0.6 × 1/6 = 0.10 ⇒ P(spam) = 0.30/0.40 = 75%</p>',
+nho:['Mỗi nút chỉ lưu P(nút | các nút cha); joint = tích các bảng đó.','Chain và fork bị chặn khi quan sát nút giữa; collider thì <b>mở ra</b> khi quan sát.','Suy luận chính xác là NP-hard ⇒ dùng lấy mẫu (sampling).','Naive Bayes cần smoothing (cộng 1) để tránh xác suất bằng 0; dùng tổng log để tránh tràn số.'],
+tu:[['Bayesian network','mạng Bayes'],['conditional independence','độc lập có điều kiện'],['explaining away','giải thích loại trừ'],['Naive Bayes','Bayes ngây thơ'],['Laplace smoothing','làm trơn cộng 1']]},
+
+'clustering':{one:'Clustering là <b>tự gom nhóm những thứ giống nhau</b>, khi không ai cho sẵn nhãn.',
+doi:'<p><b>k-means</b> giống chọn chỗ đặt k quán trà sữa: mỗi người đi tới quán gần mình nhất, rồi mỗi quán dời về chính giữa nhóm khách của nó; lặp lại tới khi không ai đổi quán nữa. <b>Single linkage</b> giống kết bạn kiểu "bạn của bạn": chỉ cần có một cặp gần nhau là hai nhóm nhập làm một, nên nó nối được các nhóm dài và cong, nhưng cũng dễ bị "dây xích" nối nhầm hai nhóm khác nhau.</p>',
+so:'<p>Các điểm 2, 4, 9, 11; k = 2; tâm ban đầu 2 và 4. Lần 1: {2} và {4, 9, 11} ⇒ tâm mới 2 và 8. Lần 2: {2, 4} và {9, 11} ⇒ tâm mới 3 và 10. Không đổi nữa ⇒ xong.</p>',
+nho:['k-means luôn dừng (lỗi không bao giờ tăng) nhưng chỉ đạt tối ưu cục bộ ⇒ chạy lại nhiều lần, dùng k-means++.','k-means thích cụm tròn, cùng cỡ; nhạy với thang đo và điểm ngoại lai.','Chọn k: elbow, silhouette, BIC.','Kleinberg: không thuật toán nào có đủ cả 3 tính chất rich, scale-invariant, consistent.'],
+tu:[['cluster','cụm'],['centroid','tâm cụm'],['single linkage','liên kết đơn (cặp gần nhất)'],['dendrogram','cây gộp cụm'],['silhouette','chỉ số độ tách cụm']]},
+
+'expectation-maximization':{one:'EM là clustering <b>"mềm"</b>: mỗi điểm thuộc về mỗi cụm với một xác suất, thay vì chỉ thuộc đúng một cụm.',
+doi:'<p>Bạn nghe tiếng hai người nói chồng lên nhau và muốn đoán câu nào của ai. Bước <b>E</b>: với giọng hiện tại của mỗi người, đoán câu này 70% là của A, 30% của B. Bước <b>M</b>: dựa vào các phần đoán đó, cập nhật lại "giọng" của A và B. Lặp lại, và lần sau đoán tốt hơn lần trước.</p>',
+so:'<p>Điểm 1, 2, 9. Độ thuộc cụm 1 lần lượt là 0.9, 0.8, 0.1. Tâm mới của cụm 1 = trung bình có trọng số:</p><p class="mono">μ₁ = (0.9·1 + 0.8·2 + 0.1·9)/(0.9 + 0.8 + 0.1) = 3.4/1.8 ≈ 1.89</p>',
+nho:['E-step tính "độ thuộc" (responsibility); M-step tính lại tâm, phương sai, tỷ lệ cụm theo trọng số.','Likelihood <b>không bao giờ giảm</b>; vẫn có thể kẹt cục bộ.','k-means = EM với gán cứng 0/1 (phương sai → 0).','Chọn số cụm bằng BIC.'],
+tu:[['soft clustering','phân cụm mềm'],['responsibility','độ thuộc về cụm'],['Gaussian mixture','hỗn hợp Gauss'],['latent variable','biến ẩn'],['likelihood','độ hợp lý']]},
+
+'feature-selection':{one:'Feature selection là <b>bỏ bớt cột thừa</b>, giữ lại các thông tin thật sự giúp dự đoán.',
+doi:'<p>Chọn đội bóng: <b>filter</b> giống xem chỉ số từng cầu thủ rồi chọn người cao điểm nhất (nhanh, nhưng không biết họ đá với nhau có ăn ý không). <b>Wrapper</b> giống cho từng đội hình đá thử một trận rồi chọn đội thắng (chính xác hơn, nhưng tốn rất nhiều trận).</p><p>Bẫy XOR: hai cầu thủ đứng riêng thì vô dụng, nhưng đá cặp lại hoàn hảo. Filter xét từng người một sẽ loại cả hai.</p>',
+so:'<p>10 feature: thử mọi tổ hợp là 2¹⁰ − 1 = <b>1023</b> lần. Forward selection tới 3 feature chỉ cần 10 + 9 + 8 = <b>27</b> lần.</p>',
+nho:['Filter: nhanh, không dùng learner. Wrapper: chậm, dùng chính learner để chấm.','Strongly relevant: bỏ đi thì Bayes optimal classifier tệ hơn. Weakly relevant: chỉ có ích khi đi với một tập con nào đó.','Hai feature giống hệt nhau ⇒ cả hai thành <b>weakly</b> relevant.','Relevance (thông tin) khác usefulness (giúp một mô hình cụ thể).'],
+tu:[['filter','lọc trước'],['wrapper','bọc quanh learner'],['forward selection','thêm dần'],['backward elimination','bớt dần'],['relevance / usefulness','liên quan / hữu ích']]},
+
+'feature-transformation':{one:'Feature transformation là <b>tạo ra trục nhìn mới</b> bằng cách trộn các cột cũ, để thấy dữ liệu rõ hơn với ít chiều hơn.',
+doi:'<p><b>PCA</b> giống tìm góc chụp ảnh một đàn cá sao cho đàn cá trải ra rộng nhất (phương sai lớn nhất); góc thứ hai vuông góc với góc đầu. <b>ICA</b> là "bữa tiệc cocktail": hai micro thu lẫn lộn hai người nói, ICA tách lại thành từng giọng riêng (các nguồn độc lập). <b>Random projection</b>: chiếu đại theo hướng ngẫu nhiên, vậy mà khoảng cách giữa các điểm vẫn gần như được giữ nguyên.</p>',
+so:'<p>Ma trận hiệp phương sai [[2, 1], [1, 2]] có trị riêng 3 và 1. PC1 nằm theo hướng (1, 1) và giữ 3/4 = <b>75%</b> phương sai.</p>',
+nho:['PCA: các trục vuông góc, có thứ tự, không tương quan; lỗi tái tạo = tổng các trị riêng bị bỏ.','ICA: các thành phần <b>độc lập</b> và phi Gauss; không có thứ tự; thất bại nếu nguồn là Gauss.','RP: nhanh, cần nhiều chiều hơn PCA, phải chạy nhiều seed.','LDA dùng nhãn (có giám sát), tối đa C − 1 chiều.'],
+tu:[['principal component','thành phần chính'],['eigenvalue','trị riêng (= phương sai theo trục)'],['independent component','thành phần độc lập'],['blind source separation','tách nguồn mù'],['dimensionality reduction','giảm chiều']]},
+
+'manifold-learning':{one:'Dữ liệu nhiều chiều thường nằm trên một <b>mặt cong ít chiều</b>; manifold learning "duỗi phẳng" mặt cong đó ra.',
+doi:'<p>Một tờ giấy bị cuộn tròn như cuộn chả giò. Hai điểm ở hai lớp giấy kề nhau thì đo thẳng rất gần, nhưng phải bò theo mặt giấy mới tới được, tức là thật ra rất xa. <b>Isomap</b> đo đường "bò theo mặt giấy" (geodesic) bằng cách nối các điểm láng giềng thành đồ thị rồi tìm đường ngắn nhất, sau đó trải phẳng ra.</p><p><b>t-SNE</b> giống xếp chỗ ngồi trong đám cưới: ai quen ai thì ngồi gần nhau. Nhưng khoảng cách giữa các bàn và cỡ bàn trên sơ đồ <b>không có ý nghĩa</b>.</p>',
+so:'<p>Đồ thị láng giềng có A–B dài 3 và B–C dài 4; đường thẳng A–C dài 5 nhưng không phải cạnh của đồ thị. Isomap dùng khoảng cách A–C = 3 + 4 = <b>7</b>.</p>',
+nho:['Isomap = đồ thị k-NN + đường ngắn nhất + MDS; k quá lớn thì "chập mạch" giữa các lớp, quá nhỏ thì đồ thị đứt rời.','LLE giữ trọng số tái tạo cục bộ; Laplacian eigenmaps / spectral clustering giữ láng giềng gần nhau.','t-SNE: perplexity ≈ số láng giềng; chỉ để <b>nhìn</b>; không có transform cho điểm mới.','UMAP nhanh hơn, giữ cấu trúc tổng thể tốt hơn, có transform(); cả hai đều không đòi chuẩn hóa về [0, 1].'],
+tu:[['manifold','đa tạp (mặt cong)'],['geodesic distance','khoảng cách theo bề mặt'],['embedding','biểu diễn nhúng'],['perplexity','độ "rối", ≈ số láng giềng'],['intrinsic dimension','số chiều thật sự']]},
+
+'mdps':{one:'MDP mô tả một thế giới mà <b>hành động không phải lúc nào cũng ra đúng ý</b>; lời giải là một "bảng hướng dẫn" chỉ nên làm gì ở mỗi chỗ.',
+doi:'<p>Đi trên băng: bạn định bước lên, nhưng 20% bị trượt sang ngang. Vì không chắc mình sẽ tới đâu, bạn không lập "kế hoạch 10 bước" mà cần một <b>policy</b>: đứng ở đâu thì đi hướng nào. <b>Bellman equation</b>: giá trị một chỗ đứng = phần thưởng ngay bây giờ + (giảm nhẹ) giá trị trung bình của chỗ tiếp theo. Phần thưởng tương lai bị nhân γ &lt; 1 vì "một con chim trong tay hơn hai con trên trời".</p>',
+so:'<p>R = −0.04, γ = 1. Hành động tốt nhất: 80% tới ô có giá trị 1, 10% tới ô 0.5, 10% tới ô 0.6.</p><p class="mono">U = −0.04 + (0.8 + 0.05 + 0.06) = 0.87</p>',
+nho:['U(s) = R(s) + γ maxₐ Σ T(s,a,s′) U(s′).','Value iteration: lặp công thức trên tới khi hội tụ (vì nó co lại theo γ); policy thường đúng trước khi giá trị hội tụ.','Policy iteration: đánh giá (giải hệ tuyến tính) rồi cải thiện; ít vòng hơn nhưng mỗi vòng tốn hơn.','Phần thưởng mỗi bước rất âm ⇒ agent lao ra cửa gần nhất, kể cả cái hố.'],
+tu:[['state / action','trạng thái / hành động'],['transition model','mô hình chuyển trạng thái'],['policy','chính sách, bảng hướng dẫn'],['discount factor γ','hệ số chiết khấu'],['value iteration','lặp giá trị']]},
+
+'q-learning':{one:'Q-learning là <b>học bằng cách thử</b>, không cần biết trước luật chơi: ghi điểm cho từng cặp (chỗ đứng, hành động) rồi sửa dần.',
+doi:'<p>Đi ăn ở một khu phố lạ. Mỗi lần ăn một quán, bạn cập nhật "điểm" của quán đó: điểm cũ trộn với trải nghiệm mới. Nếu lúc nào cũng chỉ vào quán đang có điểm cao nhất (exploit) thì có thể bỏ lỡ quán ngon hơn chưa từng thử. Thỉnh thoảng nên thử quán mới (explore). <b>ε-greedy</b>: 10% số lần thử ngẫu nhiên, 90% chọn quán tốt nhất.</p>',
+so:'<p>Q = 2, α = 0.5, γ = 0.9, nhận thưởng r = 1, ô tiếp theo có max Q = 4.</p><p class="mono">đích = 1 + 0.9×4 = 4.6;  Q mới = 0.5×2 + 0.5×4.6 = 3.3</p>',
+nho:['Q ← (1 − α)Q + α(r + γ max Q(s′,·)).','Hội tụ nếu mọi cặp (s, a) được thử vô hạn lần và α giảm dần (Σα = ∞, Σα² &lt; ∞).','Off-policy (Q-learning dùng max) khác on-policy (SARSA dùng hành động thật sự chọn tiếp theo).','Khởi tạo Q lạc quan cũng là một cách khuyến khích khám phá.'],
+tu:[['model-free','không cần mô hình'],['exploration / exploitation','khám phá / khai thác'],['learning rate α','tốc độ học'],['TD error','sai số chênh lệch thời gian'],['off-policy','học chính sách khác chính sách đang chạy']]},
+
+'game-theory':{one:'Lý thuyết trò chơi: khi <b>có người khác cùng ra quyết định</b>, nước đi tốt nhất của bạn phụ thuộc vào họ.',
+doi:'<p><b>Song đề tù nhân</b>: hai nghi phạm bị hỏi cung riêng. Dù người kia làm gì, khai ra vẫn có lợi hơn cho mình, nên cả hai cùng khai, và kết cục tệ cho cả hai. <b>Nash equilibrium</b> là trạng thái mà không ai muốn đổi chiến lược <i>một mình</i>; ổn định nhưng chưa chắc đã tốt.</p><p>Chơi lặp lại nhiều lần mà không biết khi nào kết thúc thì hợp tác lại có lợi. <b>Tit-for-tat</b>: lần đầu hợp tác, sau đó bắt chước lần trước của đối thủ: tử tế, biết trả đũa, biết tha thứ.</p>',
+so:'<p>Đối thủ chơi tit-for-tat, phạt tù −1 (cùng hợp tác), −6 (cùng khai), 0/−9 (một người khai). Luôn hợp tác: −1/(1 − γ). Luôn khai: −6γ/(1 − γ). Hợp tác tốt hơn khi <b>γ &gt; 1/6</b>.</p>',
+nho:['Zero-sum, thông tin đầy đủ: minimax = maximin, luôn có chiến lược thuần tối ưu.','Mixed strategy: chọn xác suất sao cho <b>đối thủ</b> thấy mọi lựa chọn như nhau.','Folk theorem: chơi lặp thì mọi kết quả tốt hơn mức minmax đều duy trì được bằng đe dọa.','Stochastic game: zero-sum ⇒ minimax-Q hội tụ; general-sum ⇒ Nash-Q không đảm bảo.'],
+tu:[['Nash equilibrium','cân bằng Nash'],['dominant strategy','chiến lược trội'],['mixed strategy','chiến lược hỗn hợp'],['zero-sum','tổng bằng không'],['subgame perfect','hoàn hảo ở mọi ván con']]},
+
+'rainbow-dqn':{one:'DQN thay bảng Q bằng một mạng neural; Rainbow là <b>6 bản vá</b>, mỗi bản sửa một điểm yếu của DQN.',
+doi:'<p>Q-learning dùng bảng thì chịu chết với game Atari (số màn hình là vô hạn), nên phải dùng mạng neural đoán Q. Học kiểu này dễ "lắc", nên DQN thêm <b>replay buffer</b> (ôn lại trải nghiệm cũ một cách ngẫu nhiên) và <b>target network</b> (một bản sao đứng yên để làm mục tiêu).</p><p>Sáu bản vá: <b>Double Q</b> chống tự tin quá mức (lấy max của các ước lượng nhiễu thì luôn bị thổi phồng); <b>PER</b> ôn nhiều hơn những lần mình đoán sai nhiều; <b>Dueling</b> tách "chỗ này tốt cỡ nào" khỏi "hành động này hơn trung bình bao nhiêu"; <b>n-step</b> cho phần thưởng lan ngược nhanh hơn; <b>C51</b> học cả phân phối phần thưởng chứ không chỉ trung bình; <b>Noisy nets</b> để mạng tự học cách khám phá.</p>',
+so:'<p>n-step với n = 3, γ = 0.9, thưởng 1, 0, 2 và max Q ở bước thứ 3 là 5:</p><p class="mono">y = 1 + 0.9·0 + 0.81·2 + 0.729·5 = 6.265</p>',
+nho:['Target DQN: r + γ max Q(s′, ·; θ⁻). Double: chọn hành động bằng θ, đánh giá bằng θ⁻.','PER cần trọng số importance sampling để không bị lệch.','Dueling: Q = V + A − trung bình A.','Ablation của Rainbow: bỏ <b>PER</b> hoặc <b>n-step</b> là hại nhất; tiếp theo là distributional; dueling và double ít ảnh hưởng nhất.'],
+tu:[['experience replay','phát lại trải nghiệm'],['target network','mạng mục tiêu'],['overestimation','ước lượng thổi phồng'],['advantage','lợi thế của hành động'],['ablation','thử bỏ từng thành phần']]}
+};
+
+LESSONS.forEach(l=>{const e=ELI5[l.id]; if(!e) return;
+  const html='<details class="eli5" open><summary><span class="eyebrow">Hiểu nhanh · ELI5</span><b>Giải thích dễ hiểu bằng tiếng Việt</b><span class="tg"></span></summary><div class="eli5-b"><p class="one">'+e.one+'</p><h4>Ví dụ đời thường</h4>'+e.doi+'<h4>Ví dụ có số (tự tính thử)</h4><div class="vd">'+e.so+'</div><h4>Nhớ để đi thi</h4><ul class="nho">'+e.nho.map(x=>'<li>'+x+'</li>').join('')+'</ul><h4>Thuật ngữ</h4><div class="tu">'+e.tu.map(([en,vi])=>'<span><b>'+en+'</b> · '+vi+'</span>').join('')+'</div></div></details>';
+  l.html=html+(l.html||'')});
+(function(){const _rl=renderLesson; renderLesson=function(ls){_rl(ls); const e=$('.lesson details.eli5'); if(!e) return; const g=$('.lesson .goals')||$('.lesson .toc'); if(g) g.parentNode.insertBefore(e,g);
+  if(Store.d.eli5Closed) e.open=false; e.addEventListener('toggle',()=>{Store.d.eli5Closed=!e.open; Store.save()})}})();
+
 document.getElementById('navToggle').addEventListener('click',e=>{const s=document.getElementById('side'); s.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded',s.classList.contains('open'))});
 route();
 </script>
