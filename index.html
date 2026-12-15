@@ -3695,6 +3695,158 @@ if(typeof GLOSS!=='undefined') GLOSS.push(
   const gt=LESSONS.find(x=>x.id==='game-theory'); if(gt) gt.title='Game theory (and game theory continued)';
 })();
 
+/* ===================== HÌNH MINH HỌA TIẾNG VIỆT (một hình mỗi bài) ===================== */
+const AR=id=>'<defs><marker id="'+id+'" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="fm"/></marker></defs>';
+const FIG={
+'what-is-ml':{cap:'Học máy là quy nạp: từ các ví dụ cụ thể rút ra quy luật, rồi dùng quy luật đoán ví dụ mới.',svg:`<svg viewBox="0 0 440 170">${AR('a0')}
+<rect x="8" y="30" width="120" height="110" rx="10" class="bxs"/><text x="20" y="54" class="tb">Ví dụ</text>
+<text x="20" y="80" class="t">🐶 → chó</text><text x="20" y="102" class="t">🐱 → mèo</text><text x="20" y="124" class="t">🐶 → chó</text>
+<line x1="132" y1="85" x2="168" y2="85" class="ln" marker-end="url(#a0)"/>
+<rect x="172" y="40" width="110" height="90" rx="10" class="bxa"/><text x="188" y="66" class="ta">Học</text><text x="184" y="90" class="t">tìm quy luật</text><text x="184" y="112" class="tm">(quy nạp)</text>
+<line x1="286" y1="85" x2="322" y2="85" class="ln" marker-end="url(#a0)"/>
+<rect x="326" y="40" width="106" height="90" rx="10" class="bx"/><text x="338" y="66" class="tb">Đoán</text><text x="338" y="92" class="t">🐶 mới → ?</text><text x="338" y="114" class="tc1">→ chó</text>
+<text x="8" y="162" class="tm">không bao giờ chắc 100%: luôn cần đo trên dữ liệu mới</text></svg>`},
+'decision-trees':{cap:'Bác sĩ hỏi bệnh: mỗi câu hỏi chia bệnh nhân thành nhóm "rõ ràng" hơn. Câu chia tốt nhất được hỏi đầu tiên.',svg:`<svg viewBox="0 0 440 200">
+<rect x="170" y="8" width="100" height="32" rx="16" class="bxa"/><text x="192" y="29" class="ta">Sốt?</text>
+<line x1="200" y1="40" x2="100" y2="78" class="lni"/><line x1="240" y1="40" x2="340" y2="78" class="lni"/><text x="130" y="58" class="tm">có</text><text x="296" y="58" class="tm">không</text>
+<rect x="50" y="78" width="100" height="32" rx="16" class="bxa"/><text x="76" y="99" class="ta">Ho?</text>
+<rect x="290" y="78" width="110" height="32" rx="6" class="bx"/><text x="306" y="99" class="tc1">Khỏe ✓</text>
+<line x1="80" y1="110" x2="40" y2="150" class="lni"/><line x1="120" y1="110" x2="160" y2="150" class="lni"/><text x="44" y="134" class="tm">có</text><text x="146" y="134" class="tm">không</text>
+<rect x="4" y="150" width="90" height="32" rx="6" class="bx"/><text x="14" y="171" class="tc2">Cúm</text>
+<rect x="120" y="150" width="110" height="32" rx="6" class="bx"/><text x="130" y="171" class="t">Xét nghiệm</text>
+<text x="250" y="140" class="tm">nhóm toàn khỏe:</text><text x="250" y="156" class="tm">entropy = 0</text><text x="250" y="176" class="tm">nửa nọ nửa kia: 1</text></svg>`},
+'regression':{cap:'Cùng một bộ điểm: đường thẳng quá đơn giản (underfit), đường cong vừa phải, và đường ngoằn ngoèo học thuộc nhiễu (overfit).',svg:`<svg viewBox="0 0 440 170">
+${[0,1,2].map(k=>{const x0=8+k*146; const pts=[[10,110],[25,80],[40,72],[55,60],[70,66],[85,80],[100,104],[115,120]]; return '<rect x="'+x0+'" y="8" width="138" height="130" rx="8" class="bxs"/>'+pts.map(([x,y])=>'<circle cx="'+(x0+x)+'" cy="'+y+'" r="3.6" class="fc1"/>').join('')+(k===0?'<line x1="'+(x0+6)+'" y1="96" x2="'+(x0+130)+'" y2="88" class="lna"/>':k===1?'<path d="M'+(x0+6)+' 118 Q '+(x0+65)+' 20 '+(x0+130)+' 128" class="lna"/>':'<path d="M'+(x0+8)+' 112 L'+(x0+25)+' 78 L'+(x0+33)+' 90 L'+(x0+40)+' 70 L'+(x0+48)+' 52 L'+(x0+55)+' 62 L'+(x0+63)+' 74 L'+(x0+70)+' 64 L'+(x0+78)+' 90 L'+(x0+85)+' 78 L'+(x0+93)+' 112 L'+(x0+100)+' 100 L'+(x0+108)+' 130 L'+(x0+115)+' 118 L'+(x0+128)+' 128" class="lna"/>')}).join('')}
+<text x="14" y="158" class="tc2">Quá đơn giản</text><text x="168" y="158" class="tc1">Vừa đủ ✓</text><text x="312" y="158" class="tc2">Học thuộc</text></svg>`},
+'evaluation':{cap:'Ma trận nhầm lẫn với máy dò bom: bỏ sót bom (FN) nguy hiểm hơn nhiều so với báo nhầm (FP).',svg:`<svg viewBox="0 0 440 190">
+<text x="210" y="16" class="tm">máy báo</text><text x="150" y="38" class="t">có bom</text><text x="290" y="38" class="t">không bom</text>
+<text x="4" y="86" class="t">thật có bom</text><text x="4" y="150" class="t">thật không</text>
+<rect x="120" y="48" width="140" height="62" class="bxa"/><text x="132" y="74" class="ta">TP · bắt đúng</text><text x="132" y="96" class="tm">✓</text>
+<rect x="260" y="48" width="140" height="62" class="bxs"/><text x="272" y="74" class="tc2">FN · bỏ sót!</text><text x="272" y="96" class="tm">nguy hiểm nhất</text>
+<rect x="120" y="110" width="140" height="62" class="bxs"/><text x="132" y="136" class="tc2">FP · báo nhầm</text><text x="132" y="158" class="tm">phiền, mở vali</text>
+<rect x="260" y="110" width="140" height="62" class="bxa"/><text x="272" y="136" class="ta">TN · bỏ qua đúng</text>
+<text x="120" y="188" class="tm">Recall = TP/(TP+FN)   Precision = TP/(TP+FP)</text></svg>`},
+'neural-networks':{cap:'Một neuron là một cái cân: cộng các lý do có trọng số, vượt ngưỡng thì "bật". Ví dụ: có đi xem phim không?',svg:`<svg viewBox="0 0 440 180">${AR('a4')}
+${[['Phim hay','+3',28],['Bạn rủ','+2',68],['Trời mưa','−2',108],['Mai thi','−4',148]].map(([t,w,y])=>'<rect x="4" y="'+(y-18)+'" width="96" height="28" rx="6" class="bxs"/><text x="12" y="'+(y+1)+'" class="t">'+t+'</text><line x1="100" y1="'+(y-4)+'" x2="210" y2="88" class="ln" marker-end="url(#a4)"/><text x="136" y="'+(y-4+(88-y+4)*0.35)+'" class="'+(w[0]==='+'?'ta':'tc2')+'">'+w+'</text>').join('')}
+<circle cx="245" cy="90" r="34" class="bxa"/><text x="230" y="86" class="ta">Σ</text><text x="222" y="104" class="tm">≥ 1 ?</text>
+<line x1="280" y1="90" x2="320" y2="90" class="lni" marker-end="url(#a4)"/>
+<rect x="324" y="58" width="110" height="64" rx="8" class="bx"/><text x="334" y="84" class="t">1 = đi xem</text><text x="334" y="106" class="t">0 = ở nhà</text>
+<text x="180" y="170" class="tm">nhiều neuron xếp lớp ⇒ biên tùy ý</text></svg>`},
+'nearest-neighbors':{cap:'Điểm mới (dấu ?) nhìn 3 hàng xóm gần nhất: 2 tròn, 1 vuông ⇒ đoán là tròn.',svg:`<svg viewBox="0 0 440 180">
+<rect x="4" y="4" width="290" height="170" rx="8" class="bxs"/>
+${[[40,40],[70,90],[120,60],[150,110],[110,140],[60,140]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="7" class="fc1"/>').join('')}
+${[[220,40],[250,90],[260,140],[200,150],[180,70]].map(([x,y])=>'<rect x="'+(x-7)+'" y="'+(y-7)+'" width="14" height="14" class="fc2"/>').join('')}
+<circle cx="150" cy="92" r="46" class="ln dash"/><circle cx="150" cy="92" r="9" class="fs" style="stroke:var(--ink);stroke-width:2"/><text x="145" y="97" class="tb">?</text>
+<text x="306" y="40" class="tb">k = 3</text><text x="306" y="66" class="t">2 tròn, 1 vuông</text><text x="306" y="90" class="tc1">⇒ tròn</text><text x="306" y="130" class="tm">k nhỏ: răng cưa</text><text x="306" y="150" class="tm">k lớn: mượt</text></svg>`},
+'boosting':{cap:'Mỗi vòng, các câu bị làm sai được phóng to (tăng trọng số) để học sinh sau tập trung vào chúng. Cuối cùng cả nhóm bỏ phiếu.',svg:`<svg viewBox="0 0 440 170">
+${[0,1,2].map(k=>{const x0=6+k*146; const sz=k===0?[1,1,1,1,1,1]:k===1?[1.8,0.7,0.7,1.8,0.7,0.7]:[0.8,1.7,0.6,0.8,1.7,0.6]; const P=[[30,40,0],[60,90,0],[40,120,0],[100,40,1],[110,100,1],[90,130,1]]; return '<rect x="'+x0+'" y="6" width="138" height="140" rx="8" class="bxs"/><text x="'+(x0+8)+'" y="24" class="tm">vòng '+(k+1)+'</text>'+P.map(([x,y,c],i)=>c?'<rect x="'+(x0+x-6*sz[i])+'" y="'+(y-6*sz[i])+'" width="'+12*sz[i]+'" height="'+12*sz[i]+'" class="fc2"/>':'<circle cx="'+(x0+x)+'" cy="'+y+'" r="'+6*sz[i]+'" class="fc1"/>').join('')+(k===0?'<line x1="'+(x0+75)+'" y1="10" x2="'+(x0+75)+'" y2="142" class="lna dash"/>':k===1?'<line x1="'+(x0+10)+'" y1="70" x2="'+(x0+130)+'" y2="70" class="lna dash"/>':'<line x1="'+(x0+50)+'" y1="10" x2="'+(x0+120)+'" y2="142" class="lna dash"/>')}).join('')}
+<text x="6" y="164" class="tm">điểm to = bị làm sai ⇒ tăng trọng số · cuối cùng bỏ phiếu theo α</text></svg>`},
+'svm':{cap:'Con đường ngăn cách hai làng: chọn đường rộng nhất. Chỉ những nhà sát lề (support vectors, có viền) quyết định vị trí đường.',svg:`<svg viewBox="0 0 440 190">
+<polygon points="120,186 250,4 330,4 200,186" style="fill:var(--accent-soft)"/>
+<line x1="120" y1="186" x2="250" y2="4" class="ln dash"/><line x1="200" y1="186" x2="330" y2="4" class="ln dash"/><line x1="160" y1="186" x2="290" y2="4" class="lna"/>
+${[[60,60],[40,120],[100,40],[90,150]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="7" class="fc1"/>').join('')}<circle cx="170" cy="100" r="7" class="fc1"/><circle cx="170" cy="100" r="12" class="sc1"/>
+${[[330,80],[380,140],[400,50],[350,170]].map(([x,y])=>'<rect x="'+(x-7)+'" y="'+(y-7)+'" width="14" height="14" class="fc2"/>').join('')}<rect x="243" y="103" width="14" height="14" class="fc2"/><rect x="238" y="98" width="24" height="24" class="sc2"/>
+<text x="8" y="18" class="tc1">làng A</text><text x="380" y="18" class="tc2">làng B</text><text x="236" y="182" class="ta">độ rộng = 2/‖w‖</text></svg>`},
+'learning-theory':{cap:'Đường thẳng chia được 3 điểm theo mọi cách tô màu (VC ≥ 3), nhưng 4 điểm kiểu XOR thì không có đường thẳng nào chia được (VC = 3).',svg:`<svg viewBox="0 0 440 170">
+${[[0,0,0],[1,0,0],[0,1,1],[1,1,0]].map(([a,b,c],k)=>{const x0=6+k*72; const lab=[a,b,c]; const P=[[18,50],[54,50],[36,20]]; return '<rect x="'+x0+'" y="8" width="64" height="64" rx="6" class="bxs"/>'+P.map(([x,y],i)=>lab[i]?'<rect x="'+(x0+x-5)+'" y="'+(y-5)+'" width="10" height="10" class="fc2"/>':'<circle cx="'+(x0+x)+'" cy="'+y+'" r="5" class="fc1"/>').join('')}).join('')}
+<text x="6" y="92" class="tm">… cả 8 cách tô đều tách được</text>
+<rect x="310" y="8" width="120" height="120" rx="8" class="bxs"/><circle cx="338" cy="36" r="8" class="fc1"/><circle cx="402" cy="100" r="8" class="fc1"/><rect x="394" y="28" width="16" height="16" class="fc2"/><rect x="330" y="92" width="16" height="16" class="fc2"/>
+<line x1="310" y1="128" x2="430" y2="8" class="ln dash"/><text x="314" y="146" class="tc2">4 điểm XOR:</text><text x="314" y="164" class="tc2">không tách được</text>
+<text x="6" y="120" class="ta">VC(đường thẳng 2-D) = 3</text><text x="6" y="142" class="tm">VC = số điểm lớn nhất</text><text x="6" y="158" class="tm">chia được theo mọi cách</text></svg>`},
+'randomized-optimization':{cap:'Tìm đỉnh cao nhất trong sương mù: hill climbing kẹt ở đồi nhỏ; random restart nhảy dù chỗ khác; simulated annealing lúc đầu chịu đi xuống dốc để thoát.',svg:`<svg viewBox="0 0 440 180">${AR('a9')}
+<path d="M4 170 L4 130 C 40 90, 70 90, 100 120 C 130 150, 150 100, 190 60 C 220 30, 240 20, 270 70 C 300 120, 330 120, 360 90 C 390 60, 410 80, 436 120 L436 170 Z" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<circle cx="60" cy="100" r="7" class="fc2"/><text x="20" y="82" class="tc2">kẹt đồi nhỏ</text>
+<circle cx="245" cy="24" r="7" class="fc1"/><text x="200" y="14" class="tc1">đỉnh toàn cục ★</text>
+<path d="M66 92 C 100 50, 120 110, 150 120" class="ln dash" marker-end="url(#a9)"/><text x="40" y="160" class="tm">SA: lúc đầu chịu đi xuống</text>
+<path d="M370 12 L370 80" class="ln dash" marker-end="url(#a9)"/><text x="310" y="22" class="tm">nhảy dù lại</text>
+</svg>`},
+'training-networks':{cap:'Thung lũng hẹp: SGD lắc qua lắc lại giữa hai vách; momentum có "đà" nên lắc triệt tiêu và lăn thẳng tới đáy.',svg:`<svg viewBox="0 0 440 170">
+<ellipse cx="220" cy="85" rx="210" ry="60" class="ln"/><ellipse cx="220" cy="85" rx="140" ry="38" class="ln"/><ellipse cx="220" cy="85" rx="70" ry="18" class="ln"/><text x="214" y="90" class="tb">★</text>
+<path d="M30 60 L60 120 L90 55 L120 112 L150 62 L176 104 L196 72 L210 92" class="sc2"/><text x="20" y="40" class="tc2">SGD: lắc qua lại</text>
+<path d="M30 115 C 90 100, 150 92, 208 86" class="sc1" style="stroke-width:3"/><text x="40" y="160" class="tc1">Momentum / Adam: đi thẳng</text></svg>`},
+'adamw':{cap:'"Thuế giảm cân" cho trọng số. Adam + L2: người có gradient lớn gần như không bị đánh thuế. AdamW: mọi người đóng cùng một tỷ lệ.',svg:`<svg viewBox="0 0 440 180">
+<text x="8" y="20" class="tb">Adam + L2</text><text x="236" y="20" class="tb">AdamW</text>
+${[['w₁ (gradient lớn)',8],['w₂ (vừa)',58],['w₃ (gradient nhỏ)',108]].map(([t,y],i)=>'<text x="8" y="'+(y+42)+'" class="tm">'+t+'</text><rect x="8" y="'+(y+46)+'" width="'+[14,60,190][i]+'" height="12" class="fc2"/><text x="236" y="'+(y+42)+'" class="tm">'+t+'</text><rect x="236" y="'+(y+46)+'" width="80" height="12" class="fc1"/>').join('')}
+<text x="8" y="178" class="tm">thanh = mức bị co mỗi bước</text></svg>`},
+'information-theory':{cap:'Thông tin = độ bất ngờ. Tin ai cũng biết thì 0 bit; tin cực hiếm thì rất nhiều bit. Entropy là độ bất ngờ trung bình.',svg:`<svg viewBox="0 0 440 170">
+<line x1="20" y1="120" x2="420" y2="120" class="lni"/>
+<circle cx="40" cy="120" r="7" class="fc1"/><text x="10" y="100" class="t">☀ mặt trời mọc</text><text x="20" y="146" class="tm">p ≈ 1 · 0 bit</text>
+<circle cx="200" cy="120" r="7" class="fc3"/><text x="150" y="100" class="t">🪙 tung đồng xu</text><text x="170" y="146" class="tm">p = ½ · 1 bit</text>
+<circle cx="370" cy="120" r="7" class="fc2"/><text x="300" y="100" class="t">❄ tuyết ở Sài Gòn</text><text x="300" y="146" class="tm">p nhỏ · nhiều bit</text>
+<text x="120" y="40" class="ta">thông tin = −log₂ p</text><text x="120" y="64" class="tm">càng hiếm → càng bất ngờ → càng nhiều bit</text></svg>`},
+'bayesian-learning':{cap:'1000 người đi xét nghiệm, chỉ 8 người bệnh. Trong 38 người dương tính, chỉ 8 người bệnh thật, nên P(bệnh | +) chỉ khoảng 21%.',svg:`<svg viewBox="0 0 440 190">
+${Array.from({length:100},(_,i)=>{const x=8+(i%20)*13, y=8+Math.floor(i/20)*13; const c=i<1?'fc2':i<4?'fc3':''; return '<rect x="'+x+'" y="'+y+'" width="10" height="10" rx="2" class="'+(c||'bxs')+'"/>'}).join('')}
+<text x="8" y="90" class="tm">mỗi ô ≈ 10 người</text>
+<rect x="8" y="104" width="12" height="12" class="fc2"/><text x="26" y="115" class="t">bệnh, dương tính ≈ 8 người</text>
+<rect x="8" y="126" width="12" height="12" class="fc3"/><text x="26" y="137" class="t">khỏe nhưng dương tính ≈ 30 người</text>
+<text x="8" y="166" class="ta">P(bệnh | +) = 8 / (8 + 30) ≈ 21%</text><text x="280" y="40" class="tm">prior thấp</text><text x="280" y="58" class="tm">⇒ dương tính giả</text><text x="280" y="76" class="tm">áp đảo</text></svg>`},
+'bayesian-inference':{cap:'Trộm và động đất đều làm chuông kêu. Khi chuông đã kêu, biết có động đất thì khả năng có trộm giảm hẳn (explaining away).',svg:`<svg viewBox="0 0 440 180">${AR('a15')}
+<ellipse cx="90" cy="36" rx="70" ry="24" class="bxa"/><text x="58" y="41" class="ta">Trộm 1%</text>
+<ellipse cx="350" cy="36" rx="80" ry="24" class="bxa"/><text x="300" y="41" class="ta">Động đất 2%</text>
+<ellipse cx="220" cy="110" rx="70" ry="24" class="bx"/><text x="180" y="115" class="tb">Chuông 🔔</text>
+<line x1="130" y1="56" x2="176" y2="92" class="lni" marker-end="url(#a15)"/><line x1="310" y1="56" x2="264" y2="92" class="lni" marker-end="url(#a15)"/>
+<text x="8" y="158" class="t">chuông kêu ⇒ P(trộm) ≈ 58%</text><text x="8" y="178" class="t">+ biết có động đất ⇒ P(trộm) ≈ 3%</text></svg>`},
+'clustering':{cap:'k-means như đặt quán trà sữa: khách đi tới quán gần nhất, rồi quán dời về chính giữa nhóm khách. Lặp tới khi không ai đổi quán.',svg:`<svg viewBox="0 0 440 180">${AR('a16')}
+<rect x="4" y="4" width="200" height="170" rx="8" class="bxs"/><text x="12" y="22" class="tm">bước 1: gán khách</text>
+${[[30,60,0],[50,90,0],[70,50,0],[40,130,0],[150,60,1],[170,110,1],[140,140,1],[180,40,1]].map(([x,y,c])=>'<circle cx="'+x+'" cy="'+y+'" r="5" class="'+(c?'fc2':'fc1')+'"/>').join('')}
+<text x="90" y="88" class="tb">☕</text><text x="104" y="60" class="tb">☕</text>
+<rect x="236" y="4" width="200" height="170" rx="8" class="bxs"/><text x="244" y="22" class="tm">bước 2: dời quán về giữa</text>
+${[[262,60,0],[282,90,0],[302,50,0],[272,130,0],[382,60,1],[402,110,1],[372,140,1],[412,40,1]].map(([x,y,c])=>'<circle cx="'+x+'" cy="'+y+'" r="5" class="'+(c?'fc2':'fc1')+'"/>').join('')}
+<text x="272" y="92" class="tb">☕</text><text x="382" y="94" class="tb">☕</text>
+<line x1="322" y1="84" x2="294" y2="86" class="ln dash" marker-end="url(#a16)"/><line x1="336" y1="56" x2="376" y2="80" class="ln dash" marker-end="url(#a16)"/></svg>`},
+'expectation-maximization':{cap:'EM gán "mềm": điểm nằm giữa hai cụm thuộc mỗi cụm một phần (màu pha trộn), không bị ép chọn một.',svg:`<svg viewBox="0 0 440 204">
+<path d="M20 150 C 80 150, 90 30, 140 30 C 190 30, 200 150, 260 150" class="sc1"/><path d="M160 150 C 220 150, 230 40, 280 40 C 330 40, 340 150, 400 150" class="sc2"/>
+<line x1="10" y1="150" x2="430" y2="150" class="lni"/>
+${[[60,1],[100,1],[140,1],[180,0.85],[210,0.5],[240,0.2],[280,0],[320,0],[360,0]].map(([x,p])=>'<circle cx="'+x+'" cy="150" r="7" style="fill:'+(p>=0.99?'var(--c1)':p<=0.01?'var(--c2)':'color-mix(in srgb,var(--c1) '+Math.round(p*100)+'%,var(--c2))')+'"/>').join('')}
+<text x="192" y="136" class="t">50/50</text><text x="10" y="178" class="tm">E: mỗi điểm thuộc cụm nào bao nhiêu %</text><text x="10" y="196" class="tm">M: dời lại hai chuông theo độ thuộc đó</text></svg>`},
+'feature-selection':{cap:'Filter: xem điểm từng cầu thủ (nhanh). Wrapper: cho từng đội hình đá thử (chính xác, tốn công). Cặp đôi XOR: riêng lẻ vô dụng, đi cùng nhau hoàn hảo.',svg:`<svg viewBox="0 0 440 170">
+<rect x="4" y="6" width="206" height="160" rx="10" class="bxs"/><text x="14" y="28" class="tb">Filter</text>
+${[['An',9],['Bình',7],['Chi',3],['Dũng',2]].map(([n,s],i)=>'<text x="14" y="'+(56+i*26)+'" class="t">'+n+'</text><rect x="64" y="'+(46+i*26)+'" width="'+s*13+'" height="12" class="fa"/><text x="'+(70+s*13)+'" y="'+(56+i*26)+'" class="tm">'+s+'</text>').join('')}
+<rect x="226" y="6" width="210" height="160" rx="10" class="bxs"/><text x="236" y="28" class="tb">Wrapper</text>
+<text x="236" y="56" class="t">{An, Bình} → thắng 2–1</text><text x="236" y="82" class="t">{An, Chi} → hòa</text><text x="236" y="108" class="t">{Chi, Dũng} → thắng 3–0 !</text>
+<text x="236" y="142" class="tc2">filter bỏ Chi và Dũng,</text><text x="236" y="160" class="tc2">nhưng hai người hợp nhau</text></svg>`},
+'feature-transformation':{cap:'PCA: tìm góc chụp đàn cá trải rộng nhất (PC1), góc thứ hai vuông góc (PC2). ICA: hai micro thu lẫn lộn hai giọng, tách lại từng giọng.',svg:`<svg viewBox="0 0 440 180">${AR('a19')}
+<ellipse cx="110" cy="92" rx="90" ry="28" transform="rotate(-25 110 92)" style="fill:var(--accent-soft)"/>
+${Array.from({length:22},(_,i)=>{const t=(i-11)/11, x=110+t*80*Math.cos(-0.44)+Math.sin(i*3.1)*10, y=92+t*80*Math.sin(-0.44)+Math.cos(i*2.3)*12; return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" class="fc1"/>'}).join('')}
+<line x1="110" y1="92" x2="190" y2="55" class="lna" marker-end="url(#a19)"/><text x="182" y="46" class="ta">PC1</text>
+<line x1="110" y1="92" x2="124" y2="122" class="sc2" marker-end="url(#a19)"/><text x="126" y="138" class="tc2">PC2</text>
+<text x="250" y="30" class="tb">ICA</text><text x="250" y="56" class="t">🎤1 = 0.6·A + 0.4·B</text><text x="250" y="80" class="t">🎤2 = 0.3·A + 0.7·B</text><text x="250" y="110" class="ta">→ tách lại A, B</text><text x="250" y="134" class="tm">(nguồn độc lập, phi Gauss)</text></svg>`},
+'manifold-learning':{cap:'Tờ giấy bị cuộn: đo thẳng thì hai điểm gần nhau, bò theo mặt giấy thì xa. Isomap đo theo mặt giấy rồi trải phẳng ra.',svg:`<svg viewBox="0 0 440 170">
+<path d="M30 150 C 50 20, 190 20, 200 90 C 208 140, 120 150, 112 100 C 106 70, 150 62, 156 92" fill="none" class="lna" style="stroke-width:5"/>
+<circle cx="30" cy="150" r="7" class="fc1"/><circle cx="156" cy="92" r="7" class="fc2"/>
+<line x1="30" y1="150" x2="156" y2="92" class="lni dash"/><text x="120" y="166" class="tm">đường đứt: đo thẳng, gần</text><text x="80" y="18" class="ta">bò theo giấy: xa</text>
+<text x="224" y="96" class="tb">→</text>
+<line x1="250" y1="120" x2="430" y2="120" class="lna" style="stroke-width:5"/><circle cx="250" cy="120" r="7" class="fc1"/><circle cx="430" cy="120" r="7" class="fc2"/><text x="270" y="100" class="t">trải phẳng (Isomap)</text></svg>`},
+'mdps':{cap:'Đi trên băng: muốn đi lên, nhưng chỉ 80% đi đúng hướng, 10% trượt sang trái, 10% trượt sang phải. Vì vậy cần một bảng hướng dẫn cho mọi ô (policy), không phải một kế hoạch cố định.',svg:`<svg viewBox="0 0 440 180">${AR('a21')}
+${[0,1,2].map(r=>[0,1,2,3].map(c=>'<rect x="'+(8+c*56)+'" y="'+(8+r*56)+'" width="56" height="56" class="'+((r===1&&c===1)?'fm':(r===0&&c===3)?'bxa':(r===1&&c===3)?'bxs':'bx')+'"/>').join('')).join('')}
+<text x="186" y="42" class="ta">+1</text><text x="190" y="98" class="tc2">−1</text>
+<circle cx="148" cy="148" r="8" class="fi"/><line x1="148" y1="138" x2="148" y2="110" class="lna" marker-end="url(#a21)"/><line x1="140" y1="148" x2="112" y2="148" class="ln dash" marker-end="url(#a21)"/><line x1="156" y1="148" x2="184" y2="148" class="ln dash" marker-end="url(#a21)"/>
+<text x="250" y="40" class="ta">80% đi đúng hướng</text><text x="250" y="64" class="tm">10% trượt trái</text><text x="250" y="80" class="tm">10% trượt phải</text><text x="250" y="110" class="t">U(s) = R(s) + γ·maxₐ</text><text x="270" y="130" class="t">Σ T·U(s′)</text><text x="250" y="160" class="tm">γ &lt; 1: thưởng xa giảm giá</text></svg>`},
+'q-learning':{cap:'Bảng Q là sổ chấm điểm (chỗ đứng × hành động). Mỗi lần thử, sửa điểm một chút về phía "thưởng + điểm tốt nhất của chỗ mới".',svg:`<svg viewBox="0 0 440 180">
+<text x="70" y="20" class="tm">←</text><text x="120" y="20" class="tm">→</text><text x="170" y="20" class="tm">↑</text><text x="220" y="20" class="tm">↓</text>
+${['s1','s2','s3'].map((s,r)=>'<text x="10" y="'+(50+r*36)+'" class="t">'+s+'</text>'+[0.1,0.6,0.2,0.0].map((v,c)=>{const vv=[[0.1,0.6,0.2,0],[0.3,0.9,0.1,0.2],[0,0.4,0.8,0.1]][r][c]; return '<rect x="'+(50+c*50)+'" y="'+(30+r*36)+'" width="48" height="32" style="fill:color-mix(in srgb,var(--good) '+Math.round(vv*45)+'%,var(--surface));stroke:var(--line)"/><text x="'+(60+c*50)+'" y="'+(52+r*36)+'" class="tm">'+vv.toFixed(1)+'</text>'}).join('')).join('')}
+<text x="8" y="160" class="t">Q ← Q + α·(r + γ·max Q′ − Q)</text>
+<text x="262" y="56" class="ta">90%: chọn ô</text><text x="262" y="74" class="ta">điểm cao nhất</text><text x="262" y="102" class="tc2">10%: thử bừa (ε)</text><text x="262" y="130" class="tm">khám phá</text><text x="262" y="146" class="tm">vs khai thác</text></svg>`},
+'game-theory':{cap:'Song đề tù nhân: dù người kia làm gì, "khai" luôn lợi hơn cho mình (mũi tên), nên cả hai cùng khai và cùng thiệt. Đó là cân bằng Nash.',svg:`<svg viewBox="0 0 440 190">${AR('a23')}
+<text x="150" y="20" class="tm">B im lặng</text><text x="280" y="20" class="tm">B khai</text><text x="10" y="70" class="t">A im lặng</text><text x="10" y="150" class="t">A khai</text>
+<rect x="120" y="30" width="130" height="70" class="bxs"/><text x="140" y="70" class="t">−1, −1</text>
+<rect x="250" y="30" width="130" height="70" class="bxs"/><text x="270" y="70" class="t">−9, 0</text>
+<rect x="120" y="100" width="130" height="70" class="bxs"/><text x="140" y="140" class="t">0, −9</text>
+<rect x="250" y="100" width="130" height="70" class="bxa"/><text x="270" y="140" class="ta">−6, −6 ★ Nash</text>
+<line x1="185" y1="88" x2="185" y2="112" class="lna" marker-end="url(#a23)"/><line x1="315" y1="88" x2="315" y2="112" class="lna" marker-end="url(#a23)"/>
+<line x1="226" y1="54" x2="270" y2="54" class="sc2" marker-end="url(#a23)"/><line x1="226" y1="124" x2="262" y2="124" class="sc2" marker-end="url(#a23)"/>
+<text x="120" y="186" class="tm">(số = năm tù, âm; ai cũng muốn ít năm hơn)</text></svg>`},
+'rainbow-dqn':{cap:'DQN: ảnh màn hình → mạng neural → Q cho mỗi nút bấm. Rainbow vá 6 điểm yếu; quan trọng nhất là PER và n-step.',svg:`<svg viewBox="0 0 440 206">${AR('a24')}
+<rect x="4" y="20" width="80" height="60" rx="6" class="bxs"/><text x="14" y="46" class="t">🎮 màn</text><text x="14" y="66" class="t">hình</text>
+<line x1="86" y1="50" x2="118" y2="50" class="ln" marker-end="url(#a24)"/>
+<rect x="120" y="20" width="110" height="60" rx="6" class="bxa"/><text x="130" y="46" class="ta">mạng Q(s,a;θ)</text><text x="130" y="66" class="tm">+ mạng mục tiêu θ⁻</text>
+<line x1="232" y1="50" x2="264" y2="50" class="ln" marker-end="url(#a24)"/>
+<rect x="266" y="20" width="166" height="60" rx="6" class="bx"/><text x="276" y="46" class="t">Q cho ← → ↑ ↓ 🔫</text><text x="276" y="66" class="tm">chọn Q lớn nhất</text>
+<rect x="120" y="92" width="110" height="34" rx="6" class="bxs"/><text x="128" y="114" class="t">replay buffer</text>
+${[['Double Q','chống thổi phồng'],['PER ★','ôn lỗi lớn'],['Dueling','V + A'],['n-step ★','lan thưởng nhanh'],['C51','cả phân phối'],['Noisy','tự khám phá']].map(([a,b],i)=>'<text x="'+(4+(i%2)*220)+'" y="'+(146+Math.floor(i/2)*20)+'" class="'+(a.includes('★')?'ta':'t')+'">'+a+'<tspan class="tm"> · '+b+'</tspan></text>').join('')}</svg>`}
+};
+(function(){const s=document.createElement('style'); s.textContent='.eli5-b figure.dg{margin:.6rem 0 .2rem} .eli5-b figure.dg svg{min-width:0;max-width:640px}'; document.head.appendChild(s)})();
+
 /* ===================== ELI5 · HIỂU NHANH BẰNG TIẾNG VIỆT ===================== */
 (function(){const s=document.createElement('style'); s.textContent=`
 details.eli5{margin:22px 0 10px;border:1.5px solid var(--c3);border-radius:12px;background:var(--surface);overflow:hidden}
@@ -3865,7 +4017,7 @@ tu:[['experience replay','phát lại trải nghiệm'],['target network','mạn
 };
 
 LESSONS.forEach(l=>{const e=ELI5[l.id]; if(!e) return;
-  const html='<details class="eli5" open><summary><span class="eyebrow">Hiểu nhanh · ELI5</span><b>Giải thích dễ hiểu bằng tiếng Việt</b><span class="tg"></span></summary><div class="eli5-b"><p class="one">'+e.one+'</p><h4>Ví dụ đời thường</h4>'+e.doi+'<h4>Ví dụ có số (tự tính thử)</h4><div class="vd">'+e.so+'</div><h4>Nhớ để đi thi</h4><ul class="nho">'+e.nho.map(x=>'<li>'+x+'</li>').join('')+'</ul><h4>Thuật ngữ</h4><div class="tu">'+e.tu.map(([en,vi])=>'<span><b>'+en+'</b> · '+vi+'</span>').join('')+'</div></div></details>';
+  const html='<details class="eli5" open><summary><span class="eyebrow">Hiểu nhanh · ELI5</span><b>Giải thích dễ hiểu bằng tiếng Việt</b><span class="tg"></span></summary><div class="eli5-b"><p class="one">'+e.one+'</p>'+((typeof FIG!=='undefined'&&FIG[l.id])?'<h4>Hình minh họa</h4><figure class="dg small">'+FIG[l.id].svg+'<figcaption>'+FIG[l.id].cap+'</figcaption></figure>':'')+'<h4>Ví dụ đời thường</h4>'+e.doi+'<h4>Ví dụ có số (tự tính thử)</h4><div class="vd">'+e.so+'</div><h4>Nhớ để đi thi</h4><ul class="nho">'+e.nho.map(x=>'<li>'+x+'</li>').join('')+'</ul><h4>Thuật ngữ</h4><div class="tu">'+e.tu.map(([en,vi])=>'<span><b>'+en+'</b> · '+vi+'</span>').join('')+'</div></div></details>';
   l.html=html+(l.html||'')});
 (function(){const _rl=renderLesson; renderLesson=function(ls){_rl(ls); const e=$('.lesson details.eli5'); if(!e) return; const g=$('.lesson .goals')||$('.lesson .toc'); if(g) g.parentNode.insertBefore(e,g);
   if(Store.d.eli5Closed) e.open=false; e.addEventListener('toggle',()=>{Store.d.eli5Closed=!e.open; Store.save()})}})();
@@ -4008,6 +4160,120 @@ render(body){let cur='rand', unit='all', seed=Date.now()%1e9;
     inp.addEventListener('keydown',e=>{if(e.key==='Enter') check()})}
   function stats(){st.innerHTML='<div class="tbl"><table><tr><th>Dạng bài</th><th>Đã làm</th><th>Đúng</th><th>Đúng liên tiếp</th></tr>'+DRILLS.map(d=>{const s=Store.d.drill[d.id]||{ok:0,n:0,streak:0}; return '<tr><td>'+d.name+'</td><td class="num">'+s.n+'</td><td class="num">'+s.ok+'</td><td class="num">'+(s.streak>=3?'<b style="color:var(--good)">'+s.streak+' ✓</b>':s.streak)+'</td></tr>'}).join('')+'</table></div>'}
   drawSel(); next(); stats()}});
+
+/* ===================== BỨC TRANH TOÀN CẢNH + NGUỒN HỌC THÊM ===================== */
+(function(){const s=document.createElement('style'); s.textContent=`
+.bp-flow{overflow-x:auto} .bp-flow svg{min-width:640px}
+.bp-tbl{width:100%;border-collapse:collapse;font-size:.9rem} .bp-tbl th,.bp-tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top} .bp-tbl th{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.bp-tbl td:first-child{font-weight:600;white-space:nowrap} .tblwrap{overflow-x:auto;margin:1rem 0}
+.bp-ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:1rem 0}
+.bp-ideas>div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface);min-width:0} .bp-ideas h4{margin:0 0 .3rem;font-family:var(--f-display)} .bp-ideas p{margin:0;font-size:.92rem}
+.res-list{display:grid;gap:10px;margin:.8rem 0 1.4rem} .res-list a.res{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink);background:var(--surface)} .res-list a.res:hover{border-color:var(--accent)}
+.res-list a.res b{color:var(--accent)} .res-list a.res span{display:block;font-size:.88rem;color:var(--muted);margin-top:2px} .res-list a.res i{font-style:normal;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);float:right;margin-left:8px}
+.more{border-top:1px dashed var(--line);margin-top:2rem;padding-top:.8rem} .more ul{margin:.3rem 0 0;padding-left:1.1rem} .more li{margin:.2rem 0}
+`; document.head.appendChild(s)})();
+
+const RES={
+vi:['https://developers.google.com/machine-learning/crash-course/?hl=vi','Google Machine Learning Crash Course (tiếng Việt)','Khóa nhập môn miễn phí của Google, có bản tiếng Việt, nhiều bài tập tương tác. Hợp để ôn lại supervised learning cơ bản.','Tiếng Việt'],
+viG:['https://developers.google.com/machine-learning/glossary/fundamentals?hl=vi','Google ML Glossary (tiếng Việt)','Từ điển thuật ngữ ML song ngữ: tra nhanh khi gặp từ tiếng Anh lạ.','Tiếng Việt'],
+r2d3:['https://r2d3.us/visual-intro-to-machine-learning-part-1/','R2D3: A visual introduction to machine learning','Cuộn trang để xem cây quyết định tự chia dữ liệu nhà ở New York và San Francisco. Phần 2 nói về bias–variance.','Hình động'],
+tfp:['https://playground.tensorflow.org/','TensorFlow Playground','Mạng neural chạy ngay trong trình duyệt. Thử thêm/bớt lớp, đổi activation, xem biên quyết định thay đổi thế nào.','Tương tác'],
+b3:['https://3blue1brown.com/topics/neural-networks','3Blue1Brown: Neural networks','Loạt video hoạt hình nổi tiếng nhất về mạng neural, gradient descent và backpropagation.','Video'],
+b3bp:['https://3blue1brown.com/lessons/backpropagation','3Blue1Brown: Backpropagation','Giải thích trực quan backprop từng bước, không cần nhiều công thức.','Video'],
+sq:['https://www.youtube.com/@statquest','StatQuest với Josh Starmer','Video ngắn, giải thích chậm và rõ: decision tree, AdaBoost, SVM, PCA, t-SNE, UMAP, Naive Bayes, k-means…','Video'],
+see:['https://seeing-theory.brown.edu/','Seeing Theory (Brown University)','Xác suất và thống kê bằng hình động: Bayes, phân phối, suy luận. Nền tảng cho Bayesian learning.','Hình động'],
+colah:['https://colah.github.io','colah\'s blog: Visual Information Theory','Bài "Visual Information Theory" vẽ entropy, cross-entropy và KL bằng các khối màu. Dễ hiểu nhất cho phần information theory.','Bài viết'],
+tsne:['https://distill.pub/2016/misread-tsne/','Distill: How to use t-SNE effectively','Thử trực tiếp perplexity và số bước; cho thấy vì sao kích thước cụm và khoảng cách giữa cụm trong t-SNE không có nghĩa.','Tương tác'],
+umap:['https://umap-learn.readthedocs.io/','UMAP documentation','Tài liệu chính thức; có phần "How UMAP works" và so sánh với t-SNE.','Tài liệu'],
+km:['https://bits.csb.pitt.edu/kmeans/','k-means visualization','Bấm từng bước để thấy k-means gán điểm rồi dời tâm.','Tương tác'],
+pca:['https://scikit-learn.org/stable/auto_examples/decomposition/plot_pca_iris.html','scikit-learn: PCA trên tập Iris','Ví dụ code ngắn chiếu dữ liệu 4 chiều xuống 3 trục chính.','Code'],
+sk:['https://scikit-learn.org/stable/user_guide.html','scikit-learn User Guide','Mỗi thuật toán có mục giải thích, công thức và ví dụ code. Dùng thư viện này cho các assignment.','Tài liệu'],
+trust:['https://ncase.me/trust/','The Evolution of Trust (Nicky Case)','Trò chơi 30 phút về song đề tù nhân lặp: tit-for-tat, lòng tin, nhiễu. Minh họa đúng phần repeated games.','Trò chơi'],
+sb:['http://incompleteideas.net/book/the-book-2nd.html','Sutton & Barto: Reinforcement Learning (bản 2, miễn phí)','Sách gốc của RL: MDP, value iteration, TD, Q-learning, n-step. Chương 3, 4, 6, 7 khớp với khóa học.','Sách'],
+mit:['https://www.cs.cmu.edu/~tom/mlbook.html','Tom Mitchell: Machine Learning','Sách giáo khoa chính của CS 7641: decision trees, ANN, Bayesian learning, computational learning theory.','Sách'],
+dqn:['https://arxiv.org/abs/1312.5602','Mnih et al. 2013: Playing Atari with Deep RL','Bài báo DQN gốc.','Bài báo'],
+rb:['https://arxiv.org/abs/1710.02298','Hessel et al. 2017: Rainbow','Bài báo Rainbow, có bảng ablation (bỏ từng phần) hay ra thi.','Bài báo'],
+aw:['https://arxiv.org/abs/1711.05101','Loshchilov & Hutter: Decoupled Weight Decay Regularization','Bài báo AdamW: vì sao L2 trong Adam khác weight decay.','Bài báo'],
+omscs:['https://omscs.gatech.edu/cs-7641-machine-learning','OMSCS CS 7641 course page','Trang chính thức của khóa, mô tả nội dung và tài liệu tham khảo.','Khóa học']
+};
+const resA=k=>{const r=RES[k]; return '<a class="res" href="'+r[0]+'" target="_blank" rel="noopener"><i>'+r[3]+'</i><b>'+r[1]+'</b><span>'+r[2]+'</span></a>'};
+const MORE={'what-is-ml':['r2d3','vi','mit'],'decision-trees':['r2d3','sq','mit'],'regression':['vi','sq'],'evaluation':['r2d3','vi'],'neural-networks':['tfp','b3','b3bp'],'nearest-neighbors':['sq','sk'],'boosting':['sq','sk'],'svm':['sq','sk'],'learning-theory':['mit'],'randomized-optimization':['sk','mit'],'training-networks':['tfp','b3bp'],'adamw':['aw'],'information-theory':['colah'],'bayesian-learning':['see','mit'],'bayesian-inference':['see','sq'],'clustering':['km','sq'],'expectation-maximization':['sq','sk'],'feature-selection':['sk'],'feature-transformation':['pca','sq'],'manifold-learning':['tsne','umap'],'mdps':['sb'],'q-learning':['sb'],'game-theory':['trust','sb'],'rainbow-dqn':['dqn','rb','sb']};
+LESSONS.forEach(l=>{const m=MORE[l.id]; if(!m) return; l.html=(l.html||'')+'<div class="more"><div class="eyebrow">Xem thêm</div><ul>'+m.map(k=>'<li><a href="'+RES[k][0]+'" target="_blank" rel="noopener">'+RES[k][1]+'</a> · <span class="hint">'+RES[k][3]+'</span></li>').join('')+'</ul></div>'});
+
+const FLOW=`<svg viewBox="0 0 760 470"><defs><marker id="bpa" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="fm"/></marker></defs>
+<rect x="250" y="6" width="260" height="40" rx="20" class="bxa"/><text x="276" y="31" class="ta">Bạn có dữ liệu gì? Muốn gì?</text>
+<line x1="300" y1="46" x2="110" y2="88" class="ln" marker-end="url(#bpa)"/><line x1="380" y1="46" x2="380" y2="88" class="ln" marker-end="url(#bpa)"/><line x1="460" y1="46" x2="650" y2="88" class="ln" marker-end="url(#bpa)"/>
+<rect x="10" y="90" width="210" height="58" rx="8" class="bx"/><text x="22" y="113" class="tb">Có nhãn (x → y)</text><text x="22" y="134" class="tm">Supervised · Unit 1</text>
+<rect x="275" y="90" width="210" height="58" rx="8" class="bx"/><text x="287" y="113" class="tb">Không có nhãn</text><text x="287" y="134" class="tm">Unsupervised · Unit 3</text>
+<rect x="540" y="90" width="210" height="58" rx="8" class="bx"/><text x="552" y="113" class="tb">Hành động + phần thưởng</text><text x="552" y="134" class="tm">RL · Unit 4</text>
+<rect x="10" y="166" width="100" height="44" rx="6" class="bxs"/><text x="18" y="186" class="t">y là loại</text><text x="18" y="202" class="tm">phân loại</text>
+<rect x="120" y="166" width="100" height="44" rx="6" class="bxs"/><text x="128" y="186" class="t">y là số</text><text x="128" y="202" class="tm">hồi quy</text>
+<line x1="60" y1="148" x2="60" y2="164" class="ln"/><line x1="170" y1="148" x2="170" y2="164" class="ln"/>
+<text x="10" y="236" class="ta">Cần giải thích được?</text><text x="10" y="254" class="t">→ Decision tree</text>
+<text x="10" y="278" class="ta">Ít dữ liệu, cần nhanh?</text><text x="10" y="296" class="t">→ Naive Bayes, kNN</text>
+<text x="10" y="320" class="ta">Biên phức tạp, vừa dữ liệu?</text><text x="10" y="338" class="t">→ SVM + kernel, Boosting</text>
+<text x="10" y="362" class="ta">Rất nhiều dữ liệu (ảnh, chữ)?</text><text x="10" y="380" class="t">→ Neural network (Adam/AdamW)</text>
+<text x="10" y="404" class="ta">Không có gradient?</text><text x="10" y="422" class="t">→ RHC, SA, GA, MIMIC</text>
+<rect x="275" y="166" width="100" height="44" rx="6" class="bxs"/><text x="283" y="186" class="t">tìm nhóm</text><text x="283" y="202" class="tm">phân cụm</text>
+<rect x="385" y="166" width="100" height="44" rx="6" class="bxs"/><text x="393" y="186" class="t">bớt chiều</text><text x="393" y="202" class="tm">giảm chiều</text>
+<line x1="325" y1="148" x2="325" y2="164" class="ln"/><line x1="435" y1="148" x2="435" y2="164" class="ln"/>
+<text x="275" y="236" class="ta">Cụm tròn, biết k?</text><text x="275" y="254" class="t">→ k-means</text>
+<text x="275" y="278" class="ta">Cụm chồng lấn, cần xác suất?</text><text x="275" y="296" class="t">→ EM (GMM)</text>
+<text x="275" y="320" class="ta">Cụm hình dây, xích?</text><text x="275" y="338" class="t">→ Single linkage</text>
+<text x="275" y="362" class="ta">Trục chính, nén tuyến tính?</text><text x="275" y="380" class="t">→ PCA · nguồn trộn → ICA</text>
+<text x="275" y="404" class="ta">Mặt cong, để nhìn?</text><text x="275" y="422" class="t">→ Isomap, t-SNE, UMAP</text>
+<text x="275" y="446" class="ta">Chọn bớt feature gốc?</text><text x="275" y="464" class="t">→ Filter / Wrapper</text>
+<rect x="540" y="166" width="100" height="44" rx="6" class="bxs"/><text x="548" y="186" class="t">biết luật</text><text x="548" y="202" class="tm">có mô hình</text>
+<rect x="650" y="166" width="100" height="44" rx="6" class="bxs"/><text x="658" y="186" class="t">phải thử</text><text x="658" y="202" class="tm">tự khám phá</text>
+<line x1="590" y1="148" x2="590" y2="164" class="ln"/><line x1="700" y1="148" x2="700" y2="164" class="ln"/>
+<text x="540" y="236" class="ta">Biết mô hình?</text><text x="540" y="254" class="t">→ Value / Policy iteration</text>
+<text x="540" y="278" class="ta">Phải tự thử, ít trạng thái?</text><text x="540" y="296" class="t">→ Q-learning (bảng)</text>
+<text x="540" y="320" class="ta">Trạng thái là ảnh, quá lớn?</text><text x="540" y="338" class="t">→ DQN / Rainbow</text>
+<text x="540" y="362" class="ta">Có đối thủ cũng học?</text><text x="540" y="380" class="t">→ Game theory, Nash,</text><text x="540" y="398" class="t">   minimax-Q</text>
+</svg>`;
+
+const ALG=[['Decision tree','Hỏi lần lượt câu chia dữ liệu "sạch" nhất (information gain).','Dễ đọc, không cần chuẩn hóa','Dễ overfit, biên vuông góc trục','Cắt tỉa (prune), giới hạn độ sâu'],
+['kNN','Nhìn k hàng xóm gần nhất rồi bỏ phiếu.','Không cần train, biên tùy ý','Chậm khi đoán, sợ nhiều chiều, cần chuẩn hóa','k nhỏ: overfit · k lớn: underfit'],
+['Neural network','Chồng nhiều lớp neuron, học bằng backprop.','Biểu diễn được mọi hàm','Cần nhiều dữ liệu, khó giải thích, nhiều siêu tham số','Weight decay, dropout, early stopping'],
+['Boosting','Học sinh yếu nối tiếp, mỗi đứa sửa lỗi đứa trước.','Rất mạnh với dữ liệu bảng','Sợ nhãn sai (nhiễu)','Ít overfit nhờ margin'],
+['SVM','Đường ngăn cách rộng nhất; kernel để uốn cong.','Bài toán lồi, ít điểm quyết định','Chậm với dữ liệu rất lớn, chọn kernel','C lớn / γ lớn ⇒ overfit'],
+['Naive Bayes','Đếm xác suất, giả sử các feature độc lập.','Siêu nhanh, ít dữ liệu vẫn chạy','Giả định độc lập thường sai','Cần smoothing (+1)'],
+['RHC / SA / GA / MIMIC','Tìm cực đại không cần gradient.','Hàm gì cũng chạy được','Không đảm bảo tối ưu toàn cục','So sánh theo số lần đánh giá và thời gian'],
+['k-means','Gán điểm cho tâm gần nhất, dời tâm, lặp lại.','Nhanh, đơn giản','Cần biết k, chỉ cụm tròn, kẹt cục bộ','Chạy lại nhiều lần, k-means++'],
+['EM (GMM)','Gán mềm theo xác suất, rồi cập nhật phân phối.','Cụm elip, chồng lấn, cho xác suất','Chậm hơn, kẹt cục bộ','Chọn số cụm bằng BIC'],
+['PCA','Xoay trục theo hướng dữ liệu trải rộng nhất.','Nén tối ưu theo bình phương lỗi','Chỉ tuyến tính, nhạy thang đo','Xem phần trăm phương sai giữ lại'],
+['ICA','Tách tín hiệu trộn thành các nguồn độc lập.','Tách được giọng nói, nguồn ẩn','Không dùng được nếu nguồn là Gauss','Đo bằng kurtosis'],
+['Isomap / t-SNE / UMAP','Giữ khoảng cách "theo mặt cong" hoặc láng giềng gần.','Nhìn được cấu trúc phi tuyến','t-SNE chỉ để nhìn, khoảng cách giữa cụm vô nghĩa','Chọn k / perplexity'],
+['Value / Policy iteration','Lặp phương trình Bellman khi biết T và R.','Chắc chắn hội tụ','Phải biết mô hình, nhiều trạng thái thì chậm','γ quyết định nhìn xa hay gần'],
+['Q-learning','Tự thử, sửa điểm Q từng chút.','Không cần mô hình, off-policy','Cần khám phá đủ, bảng quá lớn','ε-greedy, α giảm dần'],
+['DQN / Rainbow','Q-learning với mạng neural + replay + target.','Chơi được game từ ảnh','Không ổn định, tốn tính toán','PER và n-step quan trọng nhất']];
+
+const IDEAS=[['Mọi thứ là tìm hàm','Supervised: tìm f(x) ≈ y. Unsupervised: tìm cấu trúc trong x. RL: tìm π(s) cho thưởng lớn nhất.'],
+['Bias vs variance','Mô hình đơn giản sai đều (bias); mô hình phức tạp sai lung tung (variance). Mọi núm chỉnh (k, độ sâu, C, λ) là xoay giữa hai cái này.'],
+['Inductive bias','Thuật toán nào cũng có "niềm tin trước": cây thích câu hỏi ngắn, kNN tin hàng xóm giống nhau, SVM thích đường rộng. Chọn thuật toán = chọn niềm tin hợp với dữ liệu.'],
+['Không có bữa trưa miễn phí','Không thuật toán nào thắng trên mọi bài toán. Vì vậy assignment luôn bắt bạn so sánh và giải thích tại sao.'],
+['Tối ưu ở khắp nơi','Train mạng neural = gradient descent. k-means, EM = leo đồi theo từng bước. RL = tìm policy tốt nhất. Kẹt cực tiểu cục bộ là vấn đề chung.'],
+['Xác suất là ngôn ngữ chung','Information gain = mutual information. Naive Bayes, EM, Bayes net đều là xác suất. MDP là xác suất chuyển trạng thái.'],
+['Lời nguyền nhiều chiều','Càng nhiều chiều càng cần nhiều dữ liệu (tăng theo hàm mũ). Đó là lý do có cả Unit 3 về giảm chiều.'],
+['Khám phá vs khai thác','Randomized optimization (SA nhiệt độ cao), Q-learning (ε), Rainbow (noisy nets) đều trả lời: khi nào thử cái mới, khi nào dùng cái đã biết tốt.']];
+
+L({id:'big-picture',mod:'review',title:'Bức tranh toàn cảnh',page:true,lede:'Toàn bộ Machine Learning trên một trang: chọn thuật toán nào cho bài toán nào, 8 ý tưởng xuyên suốt cả khóa, và mỗi thuật toán tóm trong một dòng.',
+html:`<h2>Chọn thuật toán theo câu hỏi</h2><p>Đọc từ trên xuống: loại dữ liệu bạn có quyết định unit, rồi câu hỏi màu tím chọn thuật toán. Kéo ngang nếu màn hình hẹp.</p>
+<figure class="dg bp-flow">${FLOW}<figcaption>Sơ đồ chọn thuật toán cho cả 4 unit. Đây là gợi ý điểm xuất phát; trong bài thi và assignment, bạn vẫn phải giải thích vì sao.</figcaption></figure>
+<h2>8 ý tưởng xuyên suốt</h2><p>Nắm 8 ý này thì mỗi thuật toán mới chỉ là một cách áp dụng khác của chúng.</p>
+<div class="bp-ideas">${IDEAS.map(([a,b])=>'<div><h4>'+a+'</h4><p>'+b+'</p></div>').join('')}</div>
+<h2>Mỗi thuật toán trong một dòng</h2><div class="tblwrap"><table class="bp-tbl"><thead><tr><th>Thuật toán</th><th>Ý tưởng</th><th>Mạnh</th><th>Yếu</th><th>Núm chỉnh / mẹo</th></tr></thead><tbody>${ALG.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
+<div class="key"><div class="eyebrow">Cách học trang này</div><p>Che cột "Ý tưởng" rồi tự nói lại bằng lời của bạn. Nói được 15 dòng là bạn đã có khung của cả khóa. Sau đó vào <a href="#connections">How it all connects</a> để xem chi tiết bằng tiếng Anh.</p></div>`});
+
+L({id:'resources',mod:'review',title:'Nguồn học thêm',page:true,lede:'Những nguồn trực quan nhất cho từng phần của khóa: hình động, trò chơi, video và sách gốc. Mỗi bài học cũng có mục "Xem thêm" ở cuối.',
+html:`<div class="key"><div class="eyebrow">Nên bắt đầu từ đâu</div><p>Nếu chỉ có một buổi tối: xem <b>R2D3</b> (15 phút), nghịch <b>TensorFlow Playground</b> (15 phút), chơi <b>The Evolution of Trust</b> (30 phút). Ba thứ này phủ trực giác của cây quyết định, mạng neural và game theory.</p></div>
+<h2>Tiếng Việt</h2><div class="res-list">${['vi','viG'].map(resA).join('')}</div>
+<h2>Unit 1 · Supervised learning</h2><div class="res-list">${['r2d3','tfp','b3','b3bp','sq','sk'].map(resA).join('')}</div>
+<h2>Unit 2 · Optimization &amp; uncertainty</h2><div class="res-list">${['colah','see','aw'].map(resA).join('')}</div>
+<h2>Unit 3 · Unsupervised learning</h2><div class="res-list">${['km','pca','tsne','umap'].map(resA).join('')}</div>
+<h2>Unit 4 · Reinforcement learning &amp; game theory</h2><div class="res-list">${['sb','trust','dqn','rb'].map(resA).join('')}</div>
+<h2>Sách và khóa học gốc</h2><div class="res-list">${['mit','omscs'].map(resA).join('')}</div>
+<p class="hint">Mẹo: video StatQuest có phụ đề tự động; bật dịch sang tiếng Việt trong YouTube nếu cần.</p>`});
 
 /* ===================== ĐÚNG HAY SAI? (luyện Part Two) ===================== */
 const TF=[
@@ -4239,7 +4505,7 @@ render(body){const top=$('#spTop',body), rate=$('#spRate',body), plan=$('#spPlan
   drawRate(); drawPlan()}});
 
 /* ---------- order review pages + home buttons ---------- */
-(function(){const want=['study-plan','drills','true-false','flashcards','problem-set','connections','formulas','practice-exam','review-mistakes','glossary']; const rev=want.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean); const rest=LESSONS.filter(l=>!rev.includes(l)); LESSONS.length=0; rest.concat(rev).forEach(l=>LESSONS.push(l));
+(function(){const want=['big-picture','study-plan','drills','true-false','flashcards','problem-set','connections','formulas','practice-exam','review-mistakes','glossary','resources']; const rev=want.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean); const rest=LESSONS.filter(l=>!rev.includes(l)); LESSONS.length=0; rest.concat(rev).forEach(l=>LESSONS.push(l));
   const _rh=renderHome; renderHome=function(){_rh(); const rowEl=$('.hero .row'); if(rowEl){const box=h('div',{class:'key',style:'margin-top:18px'}); box.innerHTML='<div class="eyebrow">Ôn thi cuối kỳ</div><p>Bắt đầu từ <a href="#study-plan"><b>Lộ trình ôn thi</b></a>: nhập ngày thi, tự đánh giá, rồi làm theo lịch. Công cụ: <a href="#drills">Luyện tính tay</a> · <a href="#true-false">Đúng hay sai?</a> · <a href="#flashcards">Thẻ ghi nhớ</a>.</p>'; rowEl.parentNode.insertBefore(box,rowEl.nextSibling)}}})();
 
 document.getElementById('navToggle').addEventListener('click',e=>{const s=document.getElementById('side'); s.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded',s.classList.contains('open'))});
