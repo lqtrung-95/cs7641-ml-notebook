@@ -3870,6 +3870,378 @@ LESSONS.forEach(l=>{const e=ELI5[l.id]; if(!e) return;
 (function(){const _rl=renderLesson; renderLesson=function(ls){_rl(ls); const e=$('.lesson details.eli5'); if(!e) return; const g=$('.lesson .goals')||$('.lesson .toc'); if(g) g.parentNode.insertBefore(e,g);
   if(Store.d.eli5Closed) e.open=false; e.addEventListener('toggle',()=>{Store.d.eli5Closed=!e.open; Store.save()})}})();
 
+/* ===================== ÔN THI: shared styles ===================== */
+(function(){const s=document.createElement('style'); s.textContent=`
+.rv-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.drill{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:18px 20px;margin:14px 0}
+.drill .dn{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.drill .dq{font-size:1.05rem;margin:.4rem 0 .8rem;max-width:68ch}
+.drill .dq .mono{font-size:.92rem}
+.drill .inrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.drill input[type=text]{font:500 1rem var(--f-mono);padding:9px 12px;border-radius:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:170px}
+.drill .steps2{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--sunk)}
+.drill .steps2 ol{margin:.3rem 0 0;padding-left:1.3rem}
+.drill .steps2 li{margin:.35rem 0}
+.drill .steps2 .mono{font-size:.88rem}
+.chipsel{display:flex;flex-wrap:wrap;gap:6px}
+.chipsel button{font:500 .82rem/1.2 var(--f-body);padding:7px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chipsel button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chipsel button small{font-family:var(--f-mono);font-size:.7rem;opacity:.75;margin-left:4px}
+.verdict{margin-top:10px;font-size:.95rem}
+.verdict b.ok{color:var(--good)} .verdict b.no{color:var(--bad)}
+.fc{border:1px solid var(--line);background:var(--surface);border-radius:14px;min-height:220px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;margin:14px 0}
+.fc .fc-hd{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fc .front{font-family:var(--f-display);font-size:1.3rem;line-height:1.3;text-wrap:balance}
+.fc .back{font-size:1rem;max-width:66ch;border-top:1px dashed var(--line);padding-top:12px}
+.fc .acts{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
+.boxes div{background:var(--sunk);border-radius:8px;padding:8px;text-align:center;font-size:.75rem;color:var(--muted)}
+.boxes div b{display:block;font-family:var(--f-mono);font-size:1.1rem;color:var(--ink)}
+.tfq{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px 18px;margin:12px 0}
+.tfq .st{font-size:1.02rem;margin:.3rem 0 .8rem;max-width:68ch}
+.tfq .acts{display:flex;gap:8px;flex-wrap:wrap}
+.tfq .acts button{min-width:96px}
+.tfq .acts button:disabled{opacity:1}
+.tfq .acts button.right{background:var(--good-soft);border-color:var(--good)}
+.tfq .acts button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.plan-day{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 16px;margin:8px 0}
+.plan-day h4{margin:0 0 6px;font-family:var(--f-display);font-size:1rem}
+.plan-day ul{margin:0;padding-left:1.2rem}
+.plan-day.today{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rate a{color:var(--ink);text-decoration:none;font-size:.95rem} .rate a:hover{color:var(--accent)}
+.rate .seg button{padding:6px 9px;font-size:.78rem}
+.rate .seg button.r1.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.rate .seg button.r2.on{background:var(--c3);border-color:var(--c3);color:#fff}
+.rate .seg button.r3.on{background:var(--good);border-color:var(--good);color:#fff}
+.tier{font-family:var(--f-mono);font-size:.68rem;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.tier.a{background:var(--bad-soft);color:var(--bad)} .tier.b{background:var(--sunk);color:var(--muted)}
+@media (max-width:520px){.rate{grid-template-columns:1fr} .boxes{grid-template-columns:repeat(5,minmax(0,1fr))}}
+`; document.head.appendChild(s)})();
+['drill','rate','fc','tf'].forEach(k=>{if(!Store.d[k]) Store.d[k]={}});
+
+/* ===================== LUYỆN TÍNH TAY ===================== */
+const R3=x=>Math.round(x*1000)/1000;
+const H2=(a,b)=>{const n=a+b; return [a,b].reduce((s,c)=>c?s-(c/n)*log2(c/n):s,0)};
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const DRILLS=[
+{id:'ig',unit:'sl',name:'Information gain',gen(r){let p,n,a,b; do{p=ri(r,4,9);n=ri(r,3,8);a=ri(r,0,p);b=ri(r,0,n)}while(a+b===0||a+b===p+n||(a===0&&b===0)||(p-a+n-b)===0||(a/(a+b)===p/(p+n)));
+  const Hp=H2(p,n),H1=H2(a,b),H2b=H2(p-a,n-b),w1=(a+b)/(p+n),w2=1-w1,g=Hp-w1*H1-w2*H2b;
+  return {q:'Nút cha có <b>'+p+'+ / '+n+'−</b>. Chia theo thuộc tính A thành hai nhánh: <b>['+a+'+, '+b+'−]</b> và <b>['+(p-a)+'+, '+(n-b)+'−]</b>. Tính <b>information gain</b> (3 chữ số thập phân).',a:R3(g),tol:0.003,
+  steps:['Entropy nút cha: H = −('+p+'/'+(p+n)+')log₂('+p+'/'+(p+n)+') − ('+n+'/'+(p+n)+')log₂('+n+'/'+(p+n)+') = <b>'+fmt(Hp)+'</b>','Nhánh 1 ['+a+'+, '+b+'−]: H = '+fmt(H1)+' (nhánh thuần nhất thì H = 0)','Nhánh 2 ['+(p-a)+'+, '+(n-b)+'−]: H = '+fmt(H2b),'Entropy trung bình có trọng số: '+(a+b)+'/'+(p+n)+'·'+fmt(H1)+' + '+(p+n-a-b)+'/'+(p+n)+'·'+fmt(H2b)+' = '+fmt(w1*H1+w2*H2b),'Gain = '+fmt(Hp)+' − '+fmt(w1*H1+w2*H2b)+' = <b>'+fmt(g)+'</b>']}}},
+{id:'ent',unit:'ro',name:'Entropy',gen(r){const sets=[[4,2,2],[2,1,1],[6,1,1],[3,3,2],[5,2,1],[4,4,0],[1,1,1,1],[2,2,4],[8,4,2,2]]; const c=pick(r,sets).filter(x=>x>0); const n=c.reduce((a,b)=>a+b,0); const H=c.reduce((s,x)=>s-(x/n)*log2(x/n),0);
+  return {q:'Một nguồn phát ra các ký hiệu với xác suất <b>'+c.map(x=>x+'/'+n).join(', ')+'</b>. Entropy là bao nhiêu bit? (3 chữ số)',a:R3(H),tol:0.003,
+  steps:['H = −Σ p·log₂ p','Từng số hạng: '+c.map(x=>'−('+x+'/'+n+')·log₂('+x+'/'+n+') = '+fmt(-(x/n)*log2(x/n))).join('; '),'Cộng lại: H = <b>'+fmt(H)+' bit</b>. (Phân phối càng đều thì entropy càng lớn; tối đa là log₂ của số ký hiệu.)']}}},
+{id:'bayes',unit:'ro',name:'Bayes rule (xét nghiệm)',gen(r){const pr=pick(r,[0.005,0.01,0.02,0.05,0.1]),se=pick(r,[0.8,0.9,0.95,0.98,0.99]),sp=pick(r,[0.85,0.9,0.95,0.97,0.99]); const tp=se*pr,fp=(1-sp)*(1-pr),post=tp/(tp+fp);
+  return {q:'Bệnh có tỷ lệ <b>'+(pr*100)+'%</b>. Xét nghiệm dương tính đúng <b>'+(se*100)+'%</b> ở người bệnh (sensitivity) và âm tính đúng <b>'+(sp*100)+'%</b> ở người khỏe (specificity). Một người có kết quả dương tính. Tính P(bệnh | +) (3 chữ số).',a:R3(post),tol:0.003,
+  steps:['P(+ và bệnh) = sensitivity × prevalence = '+se+' × '+pr+' = '+R3(tp*1e4)/1e4,'P(+ và khỏe) = (1 − specificity) × (1 − prevalence) = '+R3(1-sp)+' × '+R3(1-pr)+' = '+R3(fp*1e4)/1e4,'P(bệnh | +) = '+R3(tp*1e4)/1e4+' / ('+R3(tp*1e4)/1e4+' + '+R3(fp*1e4)/1e4+') = <b>'+fmt(post)+'</b>','Nhớ: prior nhỏ thì kể cả xét nghiệm tốt cũng cho posterior thấp (base-rate fallacy).']}}},
+{id:'nb',unit:'ro',name:'Naive Bayes (đếm)',gen(r){const N=pick(r,[10,20]),S=ri(r,Math.floor(N*0.3),Math.floor(N*0.6)),H=N-S,a=ri(r,1,S),b=ri(r,0,Math.max(1,Math.floor(H/2)));
+  const ps=S/N*(a/S),ph=H/N*(b/H),post=ps/(ps+ph);
+  return {q:'Có '+N+' email: <b>'+S+' spam</b>, <b>'+H+' thường</b>. Từ "offer" xuất hiện trong <b>'+a+'</b> email spam và <b>'+b+'</b> email thường. Email mới chứa "offer". Tính P(spam | offer), không smoothing (3 chữ số).',a:R3(post),tol:0.003,
+  steps:['Điểm spam = P(spam)·P(offer|spam) = '+S+'/'+N+' × '+a+'/'+S+' = '+fmt(ps),'Điểm thường = P(thường)·P(offer|thường) = '+H+'/'+N+' × '+b+'/'+H+' = '+fmt(ph),'Chuẩn hóa: '+fmt(ps)+' / ('+fmt(ps)+' + '+fmt(ph)+') = <b>'+fmt(post)+'</b>'+(b===0?' (b = 0 nên xác suất "thường" bằng 0: đây là lý do cần Laplace smoothing!)':'')]}}},
+{id:'knn',unit:'sl',name:'k-NN hồi quy',gen(r){let xs,ys,q,k,ok; do{xs=[...new Set(Array.from({length:5},()=>ri(r,0,14)))].sort((a,b)=>a-b); if(xs.length<5) continue; ys=xs.map(()=>ri(r,1,20)); q=ri(r,1,13); k=pick(r,[2,3]); const d=xs.map((x,i)=>[Math.abs(x-q),i]).sort((a,b)=>a[0]-b[0]); ok=!xs.includes(q)&&d[k-1][0]!==d[k][0]}while(!ok);
+  const d=xs.map((x,i)=>[Math.abs(x-q),i]).sort((a,b)=>a[0]-b[0]).slice(0,k); const ans=d.reduce((s,[,i])=>s+ys[i],0)/k;
+  return {q:'Dữ liệu (x → y): <span class="mono">'+xs.map((x,i)=>x+'→'+ys[i]).join(', ')+'</span>. Dự đoán y tại <b>x = '+q+'</b> bằng <b>'+k+'-NN</b> (trung bình thường, khoảng cách |x − '+q+'|).',a:R3(ans),tol:0.01,
+  steps:['Khoảng cách: '+xs.map(x=>'|'+x+'−'+q+'| = '+Math.abs(x-q)).join(', '),'Chọn '+k+' điểm gần nhất: '+d.map(([dd,i])=>'x = '+xs[i]+' (y = '+ys[i]+')').join(', '),'Trung bình: ('+d.map(([,i])=>ys[i]).join(' + ')+')/'+k+' = <b>'+fmt(ans,3)+'</b>']}}},
+{id:'perc',unit:'sl',name:'Perceptron',gen(r){const w1=pick(r,[-1,-0.5,0.5,1,1.5]),w2=pick(r,[-1,-0.5,0.5,1,1.5]),th=pick(r,[0,0.5,1]),x1=ri(r,0,1),x2=ri(r,0,1); const s=w1*x1+w2*x2, o=s>=th?1:0;
+  return {q:'Perceptron có w₁ = '+w1+', w₂ = '+w2+', ngưỡng θ = '+th+' (ra 1 nếu tổng ≥ θ). Đầu vào x = ('+x1+', '+x2+'). Đầu ra là 0 hay 1?',a:o,tol:0,
+  steps:['Tổng có trọng số: '+w1+'·'+x1+' + '+w2+'·'+x2+' = '+s,s+(o?' ≥ ':' &lt; ')+th+' ⇒ đầu ra <b>'+o+'</b>']}}},
+{id:'delta',unit:'sl',name:'Cập nhật trọng số (delta / perceptron rule)',gen(r){const eta=pick(r,[0.1,0.2,0.5]),t=pick(r,[0,1]),o=R3(pick(r,[0.2,0.3,0.6,0.8,1.2,-0.4])),x=pick(r,[1,2,3,-1,0.5]); const dw=eta*(t-o)*x;
+  return {q:'Gradient descent (delta rule) cho một unit tuyến tính: η = '+eta+', target t = '+t+', output chưa qua ngưỡng o = '+o+', đầu vào xᵢ = '+x+'. Tính Δwᵢ.',a:R3(dw),tol:0.002,
+  steps:['Δwᵢ = η (t − o) xᵢ','= '+eta+' × ('+t+' − '+o+') × '+x,'= <b>'+fmt(dw)+'</b>','Perceptron rule cũng cùng dạng nhưng dùng output <i>đã qua ngưỡng</i> (0/1), nên chỉ cập nhật khi đoán sai.']}}},
+{id:'bp',unit:'sl',name:'Backprop: δ của unit ẩn',gen(r){const hh=pick(r,[0.2,0.4,0.5,0.6,0.8]),w=pick(r,[0.5,-0.3,0.8,1.2]),dout=pick(r,[0.1,-0.2,0.05,0.3]); const d=hh*(1-hh)*w*dout;
+  return {q:'Unit ẩn sigmoid có output h = '+hh+', nối tới output qua trọng số w = '+w+'. δ của output là '+dout+'. Tính δ của unit ẩn (4 chữ số).',a:Math.round(d*1e4)/1e4,tol:0.0005,
+  steps:['δ_ẩn = h(1 − h) · w · δ_out','= '+hh+' × '+R3(1-hh)+' × '+w+' × '+dout,'= <b>'+(Math.round(d*1e4)/1e4)+'</b>']}}},
+{id:'ada',unit:'sl',name:'AdaBoost α',gen(r){const e=pick(r,[0.1,0.15,0.2,0.25,0.3,0.35,0.4]); const a=0.5*Math.log((1-e)/e);
+  return {q:'Weak learner có lỗi có trọng số ε = <b>'+e+'</b>. Tính số phiếu α = ½ ln((1 − ε)/ε) (3 chữ số).',a:R3(a),tol:0.003,
+  steps:['(1 − ε)/ε = '+R3(1-e)+'/'+e+' = '+fmt((1-e)/e),'ln('+fmt((1-e)/e)+') = '+fmt(Math.log((1-e)/e)),'α = ½ × '+fmt(Math.log((1-e)/e))+' = <b>'+fmt(a)+'</b>','Sau đó: điểm bị sai nhân e^α = '+fmt(Math.exp(a))+', điểm đúng nhân e^−α = '+fmt(Math.exp(-a))+', rồi chuẩn hóa. Sau chuẩn hóa, các điểm sai chiếm đúng 50% tổng trọng số.']}}},
+{id:'haus',unit:'sl',name:'Haussler bound',gen(r){const k=pick(r,[8,10,16,20,30]),e=pick(r,[0.05,0.1,0.2]),d=pick(r,[0.01,0.05,0.1,0.2]); const m=(k*Math.LN2+Math.log(1/d))/e;
+  return {q:'|H| = 2^'+k+', ε = '+e+', δ = '+d+'. Theo Haussler bound cần ít nhất bao nhiêu mẫu? (làm tròn lên)',a:Math.ceil(m),tol:1,
+  steps:['m ≥ (1/ε)(ln|H| + ln(1/δ))','ln 2^'+k+' = '+k+' × 0.693 = '+fmt(k*Math.LN2),'ln(1/'+d+') = '+fmt(Math.log(1/d)),'m ≥ '+(1/e)+' × ('+fmt(k*Math.LN2)+' + '+fmt(Math.log(1/d))+') = '+fmt(m,2)+' ⇒ <b>'+Math.ceil(m)+'</b>']}}},
+{id:'svm',unit:'sl',name:'SVM margin',gen(r){const [a,b]=pick(r,[[3,4],[6,8],[1,1],[2,0],[0.6,0.8],[5,12],[1,2]]); const m=2/Math.hypot(a,b);
+  return {q:'SVM tuyến tính có w = ('+a+', '+b+'). Độ rộng margin là bao nhiêu? (3 chữ số)',a:R3(m),tol:0.003,steps:['‖w‖ = √('+a+'² + '+b+'²) = '+fmt(Math.hypot(a,b)),'margin = 2/‖w‖ = <b>'+fmt(m)+'</b>']}}},
+{id:'km',unit:'ul',name:'k-means 1 bước',gen(r){let pts,c1,c2,ok; do{pts=[...new Set(Array.from({length:6},()=>ri(r,0,20)))].sort((a,b)=>a-b); if(pts.length<5) continue; c1=pts[0]; c2=pts[ri(r,1,2)]; ok=pts.every(p=>Math.abs(p-c1)!==Math.abs(p-c2))}while(!ok);
+  const A=pts.filter(p=>Math.abs(p-c1)<Math.abs(p-c2)),B=pts.filter(p=>Math.abs(p-c1)>Math.abs(p-c2)); const n1=A.reduce((s,x)=>s+x,0)/A.length,n2=B.reduce((s,x)=>s+x,0)/B.length;
+  return {q:'Các điểm <span class="mono">'+pts.join(', ')+'</span>, k = 2, tâm ban đầu <b>'+c1+'</b> và <b>'+c2+'</b>. Sau <b>một</b> bước gán + cập nhật, tâm thứ hai bằng bao nhiêu? (3 chữ số)',a:R3(n2),tol:0.003,
+  steps:['Gán mỗi điểm vào tâm gần nhất: cụm 1 = {'+A.join(', ')+'}, cụm 2 = {'+B.join(', ')+'}','Tâm mới = trung bình mỗi cụm: '+fmt(n1)+' và <b>'+fmt(n2)+'</b>','Lặp lại tới khi không còn điểm đổi cụm. Lỗi Σ(x − tâm)² không bao giờ tăng.']}}},
+{id:'em',unit:'ul',name:'EM: M-step',gen(r){const xs=[ri(r,0,5),ri(r,1,6),ri(r,7,14)].sort((a,b)=>a-b),rs=[pick(r,[0.9,0.8,0.7]),pick(r,[0.6,0.7,0.8]),pick(r,[0.1,0.2,0.05])]; const mu=xs.reduce((s,x,i)=>s+rs[i]*x,0)/rs.reduce((a,b)=>a+b,0);
+  return {q:'Điểm <span class="mono">'+xs.join(', ')+'</span>. Độ thuộc (responsibility) vào cụm 1 lần lượt là <span class="mono">'+rs.join(', ')+'</span>. Tính μ₁ sau M-step (3 chữ số).',a:R3(mu),tol:0.003,
+  steps:['μ₁ = Σ rᵢ xᵢ / Σ rᵢ','Tử: '+xs.map((x,i)=>rs[i]+'·'+x).join(' + ')+' = '+fmt(xs.reduce((s,x,i)=>s+rs[i]*x,0)),'Mẫu: '+rs.join(' + ')+' = '+fmt(rs.reduce((a,b)=>a+b,0)),'μ₁ = <b>'+fmt(mu)+'</b>. Đồng thời π₁ = Σrᵢ/n = '+fmt(rs.reduce((a,b)=>a+b,0)/3)+'.']}}},
+{id:'pca',unit:'ul',name:'PCA: phần phương sai giữ lại',gen(r){const a=ri(r,1,6),c=ri(r,1,6),b=pick(r,[-2,-1,1,2,3]); const l1=(a+c)/2+Math.sqrt(((a-c)/2)**2+b*b), l2=a+c-l1; if(l2<=0) return this.gen(r);
+  return {q:'Ma trận hiệp phương sai Σ = [['+a+', '+b+'], ['+b+', '+c+']]. PC1 giữ lại bao nhiêu phần phương sai? (tỷ lệ, 3 chữ số)',a:R3(l1/(a+c)),tol:0.003,
+  steps:['Trị riêng của ma trận 2×2 đối xứng: λ = (a + c)/2 ± √(((a − c)/2)² + b²)','= '+((a+c)/2)+' ± √('+(((a-c)/2)**2)+' + '+(b*b)+') ⇒ λ₁ = '+fmt(l1)+', λ₂ = '+fmt(l2),'Tổng phương sai = vết = a + c = '+(a+c),'Tỷ lệ PC1 = '+fmt(l1)+'/'+(a+c)+' = <b>'+fmt(l1/(a+c))+'</b>']}}},
+{id:'ret',unit:'rl',name:'Tổng thưởng có chiết khấu',gen(r){const g=pick(r,[0.5,0.8,0.9]); const rw=[ri(r,-1,3),ri(r,-1,3),ri(r,0,5),ri(r,-1,4)]; const G=rw.reduce((s,x,t)=>s+Math.pow(g,t)*x,0);
+  return {q:'Chuỗi thưởng r₀..r₃ = <span class="mono">'+rw.join(', ')+'</span>, rồi hết. γ = '+g+'. Tính Σ γᵗ rₜ (3 chữ số).',a:R3(G),tol:0.003,
+  steps:[rw.map((x,t)=>g+'^'+t+'·'+x+' = '+fmt(Math.pow(g,t)*x)).join('; '),'Cộng lại = <b>'+fmt(G)+'</b>','Nếu thưởng R mãi mãi thì tổng = R/(1 − γ); γ = '+g+' ⇒ 1/(1 − γ) = '+fmt(1/(1-g),2)+'.']}}},
+{id:'bell',unit:'rl',name:'Bellman backup',gen(r){const R=pick(r,[-0.04,0,-1,0.5]),g=pick(r,[0.9,1]); const va=[ri(r,0,10)/10,ri(r,-5,10)/10,ri(r,0,10)/10], vb=[ri(r,0,10)/10,ri(r,-5,10)/10,ri(r,0,10)/10]; const qa=0.8*va[0]+0.1*va[1]+0.1*va[2], qb=0.8*vb[0]+0.1*vb[1]+0.1*vb[2]; const U=R+g*Math.max(qa,qb);
+  return {q:'R(s) = '+R+', γ = '+g+'. Hành động A: 80% tới ô U = '+va[0]+', 10% tới '+va[1]+', 10% tới '+va[2]+'. Hành động B: 80% tới '+vb[0]+', 10% tới '+vb[1]+', 10% tới '+vb[2]+'. Tính U(s) sau một Bellman backup (3 chữ số).',a:R3(U),tol:0.003,
+  steps:['Kỳ vọng của A: 0.8·'+va[0]+' + 0.1·'+va[1]+' + 0.1·'+va[2]+' = '+fmt(qa),'Kỳ vọng của B: 0.8·'+vb[0]+' + 0.1·'+vb[1]+' + 0.1·'+vb[2]+' = '+fmt(qb),'Chọn max = '+fmt(Math.max(qa,qb))+' (hành động '+(qa>=qb?'A':'B')+')','U(s) = R + γ·max = '+R+' + '+g+'×'+fmt(Math.max(qa,qb))+' = <b>'+fmt(U)+'</b>']}}},
+{id:'ql',unit:'rl',name:'Q-learning update',gen(r){const Q=pick(r,[0,0.5,1,2]),al=pick(r,[0.1,0.2,0.5]),g=pick(r,[0.9,0.95,0.8]),rw=pick(r,[0,1,-1,2]),mx=pick(r,[0.8,1.5,3,4]); const T=rw+g*mx, Qn=(1-al)*Q+al*T;
+  return {q:'Q(s,a) = '+Q+', α = '+al+', γ = '+g+'. Nhận thưởng r = '+rw+', trạng thái mới có max Q(s′,·) = '+mx+'. Tính Q(s,a) mới (3 chữ số).',a:R3(Qn),tol:0.003,
+  steps:['Đích (target) = r + γ·max Q(s′,·) = '+rw+' + '+g+'×'+mx+' = '+fmt(T),'Q mới = (1 − α)Q + α·đích = '+R3(1-al)+'×'+Q+' + '+al+'×'+fmt(T),'= <b>'+fmt(Qn)+'</b>. (TD error δ = '+fmt(T-Q)+', Q tăng thêm α·δ.)']}}},
+{id:'nstep',unit:'rl',name:'n-step target (Rainbow)',gen(r){const g=pick(r,[0.9,0.99,0.8]); const rw=[ri(r,0,2),ri(r,-1,2),ri(r,0,3)]; const mx=ri(r,1,6); const y=rw[0]+g*rw[1]+g*g*rw[2]+g**3*mx;
+  return {q:'3-step target: thưởng '+rw.join(', ')+', γ = '+g+', và max Q(s_{t+3},·) = '+mx+'. Tính y (3 chữ số).',a:R3(y),tol:0.003,
+  steps:['y = r₁ + γr₂ + γ²r₃ + γ³·max Q','= '+rw[0]+' + '+g+'·'+rw[1]+' + '+R3(g*g)+'·'+rw[2]+' + '+R3(g**3)+'·'+mx,'= <b>'+fmt(y)+'</b>']}}},
+{id:'nash',unit:'rl',name:'Mixed Nash 2×2',gen(r){let b; do{b=[ri(r,0,4),ri(r,0,4),ri(r,0,4),ri(r,0,4)]}while(!((b[0]-b[1])*(b[2]-b[3])<0)); const p=(b[3]-b[2])/(b[0]-b[2]-b[1]+b[3]);
+  return {q:'Payoff của <b>người chơi cột</b>: nếu hàng chơi T: (L: '+b[0]+', R: '+b[1]+'); nếu hàng chơi B: (L: '+b[2]+', R: '+b[3]+'). Người chơi hàng chơi T với xác suất p bao nhiêu để người chơi cột thấy L và R như nhau? (3 chữ số)',a:R3(p),tol:0.003,
+  steps:['Payoff kỳ vọng của cột khi chọn L: '+b[0]+'p + '+b[2]+'(1 − p)','Khi chọn R: '+b[1]+'p + '+b[3]+'(1 − p)','Cho bằng nhau: ('+b[0]+' − '+b[2]+' − '+b[1]+' + '+b[3]+')p = '+b[3]+' − '+b[2],'p = <b>'+fmt(p)+'</b>. Nhớ: xác suất của <i>mình</i> được chọn để làm <i>đối thủ</i> bàng quan.']}}},
+{id:'adam',unit:'ro',name:'Adam: bias correction',gen(r){const g1=pick(r,[1,2,4,-2]),g2=pick(r,[1,3,0,-1,2]); const m2=0.9*(0.1*g1)+0.1*g2, mh=m2/(1-0.81);
+  return {q:'Adam với β₁ = 0.9, m₀ = 0. Hai gradient liên tiếp g₁ = '+g1+', g₂ = '+g2+'. Tính m̂₂ (đã bias-correct, 3 chữ số).',a:R3(mh),tol:0.003,
+  steps:['m₁ = 0.9·0 + 0.1·'+g1+' = '+R3(0.1*g1),'m₂ = 0.9·'+R3(0.1*g1)+' + 0.1·'+g2+' = '+fmt(m2),'m̂₂ = m₂/(1 − 0.9²) = '+fmt(m2)+'/0.19 = <b>'+fmt(mh)+'</b>','Không bias correction thì m₂ = '+fmt(m2)+' quá nhỏ vì bị kéo về 0 lúc đầu.']}}}
+];
+L({id:'drills',mod:'review',title:'Luyện tính tay',page:true,lede:'Đề bài sinh ngẫu nhiên, làm bao nhiêu cũng được. Mỗi bài có lời giải từng bước bằng tiếng Việt, đúng các dạng tính tay hay gặp trong đề.',
+html:`<div class="key"><div class="eyebrow">Cách dùng</div><p>Chọn một dạng bài (hoặc "Ngẫu nhiên"), làm ra giấy, nhập đáp số rồi bấm <b>Kiểm tra</b>. Sai thì mở <b>Lời giải từng bước</b>, đọc xong bấm <b>Bài mới</b> để làm lại một bài cùng dạng với số khác. Làm đúng liền 3 bài một dạng là bạn đã nắm được dạng đó.</p></div><div id="drillSel"></div><div id="drillCard"></div><h2>Tiến độ từng dạng</h2><div id="drillStats"></div>`,
+render(body){let cur='rand', unit='all', seed=Date.now()%1e9;
+  const sel=$('#drillSel',body), card=$('#drillCard',body), st=$('#drillStats',body);
+  const U={all:'Tất cả',sl:'Unit 1',ro:'Unit 2',ul:'Unit 3',rl:'Unit 4'};
+  function drawSel(){sel.innerHTML='<div class="rv-tools"><span class="hint">Unit:</span><div class="chipsel" id="uSel">'+Object.keys(U).map(k=>'<button type="button" data-u="'+k+'" class="'+(unit===k?'on':'')+'">'+U[k]+'</button>').join('')+'</div></div><div class="chipsel" id="dSel"><button type="button" data-d="rand" class="'+(cur==='rand'?'on':'')+'">Ngẫu nhiên</button>'+DRILLS.filter(d=>unit==='all'||d.unit===unit).map(d=>{const s=Store.d.drill[d.id]||{}; return '<button type="button" data-d="'+d.id+'" class="'+(cur===d.id?'on':'')+'">'+d.name+(s.streak>=3?'<small>✓</small>':'')+'</button>'}).join('')+'</div>';
+    $$('#uSel button',sel).forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.u; cur='rand'; drawSel(); next()}));
+    $$('#dSel button',sel).forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.d; drawSel(); next()}))}
+  function next(){seed++; const r=rng(seed); const pool=DRILLS.filter(d=>unit==='all'||d.unit===unit); const d=cur==='rand'?pool[Math.floor(r()*pool.length)]:DRILLS.find(x=>x.id===cur); const P=d.gen(r);
+    const id=CUR+'-dr'+(++UID); card.innerHTML='<div class="drill"><div class="dn">'+d.name+' · '+(U[d.unit]||'')+'</div><div class="dq">'+P.q+'</div><div class="inrow"><label class="hint" for="'+id+'">Đáp số</label><input type="text" inputmode="decimal" id="'+id+'" autocomplete="off"></div><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div><div class="verdict" hidden></div><div class="steps2" hidden><b>Lời giải từng bước</b><ol>'+P.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol></div></div>';
+    const inp=$('input',card), v=$('.verdict',card), sp=$('.steps2',card), rw=$('.row',card); let done=false;
+    const check=()=>{const x=parseFloat(inp.value.replace(',','.')); v.hidden=false; if(isNaN(x)){v.innerHTML='<b class="no">Hãy nhập một số</b> (dùng dấu chấm hoặc phẩy, ví dụ 0.25).'; return}
+      const ok=Math.abs(x-P.a)<=(P.tol!=null?Math.max(P.tol,1e-9):0.01); v.innerHTML=ok?'<b class="ok">Chính xác!</b> Đáp số '+P.a+'.':'<b class="no">Chưa đúng.</b> Thử lại, hoặc mở lời giải.';
+      if(!done){done=true; const s=Store.d.drill[d.id]||{ok:0,n:0,streak:0}; s.n++; if(ok){s.ok++; s.streak++} else s.streak=0; Store.d.drill[d.id]=s; Store.save(); stats(); drawSel()} if(!ok) sp.hidden=false};
+    btn(rw,'Kiểm tra',check,'pri sm'); btn(rw,'Lời giải từng bước',()=>{sp.hidden=false; v.hidden=false; if(!done){done=true; const s=Store.d.drill[d.id]||{ok:0,n:0,streak:0}; s.n++; s.streak=0; Store.d.drill[d.id]=s; Store.save(); stats(); drawSel()} v.innerHTML='<b>Đáp số: '+P.a+'</b>'},'sm'); btn(rw,'Bài mới →',next,'sm');
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter') check()})}
+  function stats(){st.innerHTML='<div class="tbl"><table><tr><th>Dạng bài</th><th>Đã làm</th><th>Đúng</th><th>Đúng liên tiếp</th></tr>'+DRILLS.map(d=>{const s=Store.d.drill[d.id]||{ok:0,n:0,streak:0}; return '<tr><td>'+d.name+'</td><td class="num">'+s.n+'</td><td class="num">'+s.ok+'</td><td class="num">'+(s.streak>=3?'<b style="color:var(--good)">'+s.streak+' ✓</b>':s.streak)+'</td></tr>'}).join('')+'</table></div>'}
+  drawSel(); next(); stats()}});
+
+/* ===================== ĐÚNG HAY SAI? (luyện Part Two) ===================== */
+const TF=[
+['sl','A decision tree can represent any boolean function of its attributes.',1,'Đúng. Mọi hàm boolean đều biểu diễn được, chỉ là có hàm (như XOR/parity) cần cây rất lớn (2ⁿ nút).'],
+['sl','ID3 is guaranteed to find the smallest decision tree consistent with the data.',0,'Sai. ID3 tham lam (greedy); tìm cây nhỏ nhất là bài toán NP-hard.'],
+['sl','Information gain favors attributes with many distinct values.',1,'Đúng. Ví dụ thuộc tính ID chia mỗi mẫu một lá, gain cực đại nhưng vô dụng; gain ratio sửa điều này.'],
+['sl','A continuous attribute may be tested more than once along the same path of a decision tree.',1,'Đúng, với ngưỡng khác nhau (tuổi ≥ 30 rồi tuổi ≥ 45).'],
+['sl','Training error always decreases as the polynomial degree increases.',1,'Đúng (không tăng): mô hình bậc cao chứa mô hình bậc thấp.'],
+['sl','Choosing the model with the lowest test-set error, then reporting that error, gives an unbiased estimate.',0,'Sai. Test set đã bị dùng để chọn mô hình nên ước lượng bị lạc quan; phải chọn bằng validation/CV.'],
+['sl','A single perceptron can represent XOR.',0,'Sai. XOR không tách được bằng một đường thẳng; cần lớp ẩn.'],
+['sl','The perceptron rule converges in finite time if the data are linearly separable.',1,'Đúng. Nếu không tách được thì nó không dừng.'],
+['sl','Gradient descent on a multilayer network is guaranteed to find the global minimum.',0,'Sai. Bề mặt lỗi không lồi, có cực tiểu địa phương.'],
+['sl','A neural network with one hidden layer can approximate any continuous function, given enough hidden units.',1,'Đúng: universal approximation.'],
+['sl','k-NN is a lazy learner: training is cheap and queries are expensive.',1,'Đúng. Học chỉ là lưu dữ liệu.'],
+['sl','Increasing k in k-NN generally makes the decision boundary smoother.',1,'Đúng. k lớn ⇒ bias tăng, variance giảm.'],
+['sl','k-NN is unaffected by irrelevant features.',0,'Sai. Feature không liên quan vẫn góp vào khoảng cách và làm nhiễu (curse of dimensionality).'],
+['sl','Bagging mainly reduces variance.',1,'Đúng. Lấy trung bình nhiều mô hình nhạy với dữ liệu.'],
+['sl','In AdaBoost, a weak learner with weighted error exactly 0.5 receives a vote of α = 0.',1,'Đúng: α = ½ ln(1) = 0.'],
+['sl','Boosting is robust to large amounts of label noise.',0,'Sai. Boosting tăng trọng số cho các điểm sai, kể cả điểm gán nhãn sai, nên dễ overfit nhiễu.'],
+['sl','In an SVM, only support vectors have non-zero α.',1,'Đúng. Xóa các điểm khác đi thì lời giải không đổi.'],
+['sl','The SVM optimization problem has many local optima.',0,'Sai. Đó là bài toán quadratic programming lồi, có một tối ưu toàn cục.'],
+['sl','Increasing C in a soft-margin SVM widens the margin.',0,'Sai. C lớn phạt vi phạm nặng ⇒ margin hẹp lại, cố phân loại đúng mọi điểm.'],
+['sl','The kernel trick requires explicitly computing the high-dimensional feature map Φ(x).',0,'Sai. Chỉ cần K(x, y) = Φ(x)ᵀΦ(y), không bao giờ tính Φ.'],
+['sl','Lines (half-planes) in 2-D have VC dimension 3.',1,'Đúng: d + 1 với d = 2.'],
+['sl','To show VC dimension ≥ d, you must show every set of d points can be shattered.',0,'Sai. Chỉ cần MỘT bộ d điểm bị shatter.'],
+['sl','A finite hypothesis class with |H| = 64 can have VC dimension at most 6.',1,'Đúng: shatter d điểm cần 2ᵈ giả thuyết.'],
+['sl','In the Haussler bound, the required number of samples grows linearly with |H|.',0,'Sai. Tăng theo ln|H| (logarit), nhưng tuyến tính theo 1/ε.'],
+['sl','A hypothesis class is PAC-learnable if and only if its VC dimension is finite.',1,'Đúng: định lý cơ bản của learning theory.'],
+['ro','Simulated annealing with a temperature near zero behaves like hill climbing.',1,'Đúng: gần như không bao giờ chấp nhận bước đi xuống.'],
+['ro','Randomized optimization algorithms are guaranteed to find the global optimum in a finite number of steps.',0,'Sai. SA chỉ có đảm bảo tiệm cận khi làm nguội cực chậm.'],
+['ro','MIMIC usually needs fewer fitness evaluations than a GA or SA, but each iteration costs more time.',1,'Đúng. Hợp khi đánh giá hàm mục tiêu đắt.'],
+['ro','Crossover is most useful when good partial solutions sit close together in the encoding.',1,'Đúng: one-point crossover giữ nguyên các khối liền nhau.'],
+['ro','MIMIC builds its dependency tree from a maximum spanning tree over pairwise mutual information.',1,'Đúng. Cách này cực tiểu KL giữa phân phối thật và xấp xỉ dạng cây.'],
+['ro','For plain SGD, L2 regularization and weight decay give the same update.',1,'Đúng: θ − η(g + λθ) = (1 − ηλ)θ − ηg.'],
+['ro','In Adam with L2 regularization, weights with large historical gradients are regularized more strongly.',0,'Sai, ngược lại: λθ bị chia cho √v̂ lớn nên các trọng số đó gần như không bị phạt.'],
+['ro','AdamW removes the bias correction of Adam.',0,'Sai. Bias correction giữ nguyên; AdamW chỉ tách weight decay ra.'],
+['ro','Adam divides the first moment by (1 − β₁ᵗ) because moving averages that start at zero are biased toward zero.',1,'Đúng: E[mₜ] = (1 − β₁ᵗ)E[g].'],
+['ro','A lower-probability event carries more information than a higher-probability event.',1,'Đúng: thông tin = −log₂ p.'],
+['ro','KL divergence is symmetric: D(P‖Q) = D(Q‖P).',0,'Sai. Không đối xứng nên không phải khoảng cách.'],
+['ro','If X and Y are independent, their mutual information is zero.',1,'Đúng. Biết X không giúp gì về Y.'],
+['ro','The uniform distribution over k outcomes has the maximum possible entropy, log₂ k.',1,'Đúng.'],
+['ro','A higher likelihood always means a more probable hypothesis.',0,'Sai. Posterior ∝ likelihood × prior; prior thấp có thể đè likelihood cao.'],
+['ro','With a uniform prior, the MAP hypothesis equals the maximum-likelihood hypothesis.',1,'Đúng. Prior hằng số nên bị triệt tiêu.'],
+['ro','Minimizing squared error is the maximum-likelihood choice when label noise is Gaussian.',1,'Đúng. Lấy log tích các hàm Gauss ra tổng bình phương.'],
+['ro','Naive Bayes assumes the attributes are independent of the class.',0,'Sai. Giả định là các thuộc tính độc lập VỚI NHAU khi đã biết class.'],
+['ro','In A → B ← C, observing B can make A and C dependent.',1,'Đúng: explaining away (collider).'],
+['ro','Exact inference in a general Bayesian network is efficient (polynomial time).',0,'Sai. NP-hard trong trường hợp tổng quát; vì vậy mới dùng sampling.'],
+['ul','k-means is guaranteed to converge to the global optimum.',0,'Sai. Luôn hội tụ, nhưng chỉ tới tối ưu cục bộ.'],
+['ul','Each k-means iteration can only lower (or keep) the sum of squared distances.',1,'Đúng: cả bước gán lẫn bước cập nhật đều không làm tăng lỗi.'],
+['ul','Single-linkage clustering builds the same edges as Kruskal\'s minimum spanning tree.',1,'Đúng.'],
+['ul','Kleinberg showed no clustering algorithm can be rich, scale-invariant and consistent at the same time.',1,'Đúng: impossibility theorem.'],
+['ul','EM is guaranteed to find the global maximum of the likelihood.',0,'Sai. Likelihood không giảm, nhưng có thể kẹt cực đại địa phương.'],
+['ul','k-means is a special case of EM with hard assignments.',1,'Đúng: Gaussian cầu cùng phương sai, σ → 0.'],
+['ul','Filter feature selection uses the target learner to score feature subsets.',0,'Sai. Đó là wrapper; filter không dùng learner.'],
+['ul','A feature that is an exact copy of a strongly relevant feature makes both of them weakly relevant.',1,'Đúng. Bỏ một cái thì vẫn còn bản sao.'],
+['ul','Each input of XOR has zero information gain about the output on its own.',1,'Đúng, nên filter xét từng feature sẽ loại cả hai.'],
+['ul','PCA components are statistically independent.',0,'Sai. Chúng không tương quan (uncorrelated) và vuông góc; độc lập là mục tiêu của ICA.'],
+['ul','PCA gives the linear projection with minimum squared reconstruction error.',1,'Đúng; lỗi = tổng các trị riêng bị bỏ.'],
+['ul','ICA fails to separate sources that are Gaussian.',1,'Đúng. Hỗn hợp Gauss vẫn là Gauss, không có hướng nào nổi bật.'],
+['ul','LDA is an unsupervised method like PCA.',0,'Sai. LDA dùng nhãn để tối đa hóa độ tách lớp.'],
+['ul','Random projection approximately preserves pairwise distances.',1,'Đúng: Johnson–Lindenstrauss.'],
+['ul','In a t-SNE plot, the distance between two clusters reflects how far apart they are in the original space.',0,'Sai. Khoảng cách giữa cụm và cỡ cụm trong t-SNE không có ý nghĩa.'],
+['ul','UMAP provides a transform for new points, while vanilla t-SNE does not.',1,'Đúng.'],
+['ul','Isomap replaces Euclidean distances with shortest-path distances on a neighborhood graph before applying MDS.',1,'Đúng.'],
+['ul','Using a very large k in Isomap is always safer.',0,'Sai. k lớn tạo cạnh "chập mạch" giữa các lớp của manifold.'],
+['rl','The Markov property means the next state depends only on the current state and action.',1,'Đúng.'],
+['rl','With an infinite horizon, discounting with γ < 1 keeps the total reward finite.',1,'Đúng: ≤ R_max/(1 − γ).'],
+['rl','Value iteration converges because the Bellman operator is a contraction.',1,'Đúng: khoảng cách co lại theo hệ số γ mỗi vòng.'],
+['rl','Policy iteration is model-free.',0,'Sai. Cả value iteration và policy iteration đều cần T và R.'],
+['rl','Policy evaluation for a fixed policy is a system of linear equations.',1,'Đúng: bỏ max thì phương trình tuyến tính.'],
+['rl','Q-learning converges if every state–action pair is visited infinitely often and the learning rate decays properly.',1,'Đúng: Σα = ∞, Σα² < ∞.'],
+['rl','Q-learning is an on-policy algorithm.',0,'Sai. Q-learning là off-policy (dùng max); SARSA mới là on-policy.'],
+['rl','A purely greedy agent (ε = 0) may never discover a better path.',1,'Đúng: thiếu khám phá, giống hill climbing kẹt đỉnh nhỏ.'],
+['rl','A Nash equilibrium guarantees the highest possible payoff for all players.',0,'Sai. Song đề tù nhân: (D, D) là NE nhưng tệ cho cả hai.'],
+['rl','Every finite game has at least one Nash equilibrium, possibly in mixed strategies.',1,'Đúng (định lý Nash).'],
+['rl','In a prisoner\'s dilemma repeated a known, finite number of times, backward induction predicts defection every round.',1,'Đúng.'],
+['rl','Tit-for-tat starts by defecting.',0,'Sai. Bắt đầu bằng hợp tác, sau đó lặp lại nước trước của đối thủ.'],
+['rl','In zero-sum stochastic games, minimax-Q converges.',1,'Đúng.'],
+['rl','General-sum stochastic games have a unique Q*.',0,'Sai. Có thể có nhiều cân bằng với giá trị khác nhau.'],
+['rl','Double DQN selects the next action with the online network and evaluates it with the target network.',1,'Đúng. Giảm overestimation.'],
+['rl','Prioritized experience replay needs importance-sampling weights to correct the bias it introduces.',1,'Đúng.'],
+['rl','In the Rainbow ablation, removing dueling networks hurt performance the most.',0,'Sai. Bỏ PER hoặc n-step mới hại nhất; dueling và double ít ảnh hưởng nhất.'],
+['rl','n-step returns propagate reward faster than 1-step TD, at the cost of higher variance.',1,'Đúng.']
+];
+L({id:'true-false',mod:'review',title:'Đúng hay sai?',page:true,lede:'Luyện đúng kiểu câu Part Two: mỗi phát biểu tiếng Anh, bạn quyết định đúng hay sai, rồi đọc lý do bằng tiếng Việt.',
+html:`<div class="key"><div class="eyebrow">Mẹo cho câu chọn nhiều đáp án</div><p>Câu trắc nghiệm nhiều đáp án thật ra là 6 câu đúng/sai ghép lại. Cảnh giác với các từ <b>always, never, guarantees, only</b>: phần lớn là bẫy. Một phát biểu có nửa đầu đúng mà lý do sai thì cả câu là <b>sai</b>.</p></div><div id="tfTools"></div><div id="tfList"></div>`,
+render(body){let unit='all',n=15,seed=Date.now()%1e9; const tools=$('#tfTools',body), list=$('#tfList',body); const U={all:'Tất cả',sl:'Unit 1',ro:'Unit 2',ul:'Unit 3',rl:'Unit 4'};
+  function draw(){const pool=TF.map((t,i)=>({t,i})).filter(o=>unit==='all'||o.t[0]===unit); const r=rng(seed); for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]} const set=pool.slice(0,n); let ok=0,ans=0;
+    tools.innerHTML='<div class="rv-tools"><div class="chipsel" id="tfU">'+Object.keys(U).map(k=>'<button type="button" data-u="'+k+'" class="'+(unit===k?'on':'')+'">'+U[k]+'</button>').join('')+'</div></div><div class="donebar" style="margin-top:0"><span id="tfScore">Điểm: 0 / 0 · bộ '+set.length+' câu (kho '+pool.length+' câu)</span></div>';
+    $$('#tfU button',tools).forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.u; seed++; draw()})); const sc=$('#tfScore',tools); btn(sc.parentNode,'Bộ câu mới',()=>{seed++; draw(); window.scrollTo(0,0)},'sm');
+    list.innerHTML=''; set.forEach(({t,i},k)=>{const d=h('div',{class:'tfq'}); d.innerHTML='<div class="qn" style="font-family:var(--f-mono);font-size:.72rem;color:var(--muted)">CÂU '+(k+1)+' · '+U[t[0]].toUpperCase()+'</div><div class="st">'+t[1]+'</div><div class="acts"></div><div class="why" hidden></div>'; const a=$('.acts',d), w=$('.why',d);
+      const bs=[['Đúng',1],['Sai',0]].map(([lab,v])=>btn(a,lab,()=>{bs.forEach(x=>x.disabled=true); const right=v===t[2]; bs[t[2]?0:1].classList.add('right'); if(!right) bs[v?0:1].classList.add('wrong'); w.hidden=false; w.innerHTML=(right?'<b class="ok">Chính xác.</b> ':'<b class="no">Chưa đúng.</b> ')+t[3]; ans++; if(right) ok++; Store.d.tf[i]=right?1:0; Store.save(); sc.textContent='Điểm: '+ok+' / '+ans+' · bộ '+set.length+' câu (kho '+pool.length+' câu)'+(ans===set.length?' · '+Math.round(100*ok/set.length)+'%':'')},'sm'));
+      list.appendChild(d)})}
+  draw()}});
+
+/* ===================== THẺ GHI NHỚ (Leitner) ===================== */
+const FC=[
+['sl','Entropy của tập 50/50?','1 bit. Tập thuần nhất (toàn + hoặc toàn −): 0 bit.'],
+['sl','Information gain','Entropy cha − Σ (|Sᵥ|/|S|)·Entropy con. ID3 chọn thuộc tính có gain lớn nhất.'],
+['sl','Bias của ID3','Restriction: cây quyết định (yếu). Preference: split tốt ở gần gốc, cây ngắn.'],
+['sl','Regression tree: lá dự đoán gì?','Trung bình các y trong lá (cực tiểu bình phương sai số). Tiêu chí chia: giảm variance.'],
+['sl','Hằng số tốt nhất theo bình phương sai số','Trung bình. (Theo sai số tuyệt đối: trung vị.)'],
+['sl','Normal equations','w = (XᵀX)⁻¹Xᵀy. Ridge: (XᵀX + λI)⁻¹Xᵀy.'],
+['sl','Dấu hiệu overfitting','Train error thấp, test/validation error cao; khoảng cách lớn trên learning curve.'],
+['sl','Bias–variance decomposition','E[(y − f̂)²] = bias² + variance + σ² (nhiễu không giảm được).'],
+['sl','Precision / Recall','Precision = TP/(TP+FP): báo dương có đúng không. Recall = TP/(TP+FN): tìm được bao nhiêu.'],
+['sl','AUC = 0.5 nghĩa là?','Xếp hạng không tốt hơn đoán bừa.'],
+['sl','Perceptron AND (2 input)','w₁ = w₂ = 0.5, θ = 0.75. OR: θ = 0.25. NOT: w = −1, θ = 0.'],
+['sl','Perceptron rule vs gradient descent','Perceptron: dùng output đã ngưỡng, hội tụ hữu hạn nếu tách được tuyến tính. GD: output chưa ngưỡng, luôn hội tụ (cục bộ), mở rộng được cho nhiều lớp.'],
+['sl','Đạo hàm sigmoid','σ′(a) = σ(a)(1 − σ(a)), lớn nhất 0.25 tại a = 0.'],
+['sl','δ của unit ẩn (backprop)','δⱼ = aⱼ(1 − aⱼ) Σₖ wⱼₖ δₖ; ∂E/∂wᵢⱼ = δⱼ·aᵢ.'],
+['sl','Khả năng biểu diễn của mạng','1 perceptron: tuyến tính. 1 lớp ẩn: mọi hàm liên tục. 2 lớp ẩn: mọi hàm.'],
+['sl','Preference bias của neural net','Trọng số nhỏ ngẫu nhiên lúc đầu + đi dần ⇒ ưu tiên hàm đơn giản; early stopping.'],
+['sl','k-NN: lazy vs eager','Lazy: học O(1), hỏi chậm. Eager (vd. hồi quy tuyến tính): học tốn, hỏi O(1).'],
+['sl','Preference bias của k-NN','Locality (gần thì giống), smoothness, mọi feature quan trọng như nhau.'],
+['sl','Curse of dimensionality','Lượng dữ liệu cần để tổng quát hóa tăng theo hàm mũ với số chiều.'],
+['sl','Weak learner','Lỗi ≤ ½ − γ trên MỌI phân phối.'],
+['sl','AdaBoost α','α = ½ ln((1 − ε)/ε). Điểm sai × e^α, điểm đúng × e^−α, rồi chuẩn hóa.'],
+['sl','Cận lỗi huấn luyện của boosting','≤ Π 2√(ε(1 − ε)) ≤ e^(−2Σγ²): giảm theo hàm mũ.'],
+['sl','Bagging vs boosting','Bagging: song song, bootstrap, trung bình ⇒ giảm variance. Boosting: tuần tự, tập trung vào lỗi ⇒ giảm bias.'],
+['sl','SVM margin','2/‖w‖. Minimize ½‖w‖² với yᵢ(wᵀxᵢ + b) ≥ 1.'],
+['sl','Support vectors','Các điểm có α > 0 (nằm trên hoặc trong margin). Các điểm khác không ảnh hưởng lời giải.'],
+['sl','Kernel trick','Thay xᵀy bằng K(x, y) = Φ(x)ᵀΦ(y), không bao giờ tính Φ. RBF: exp(−γ‖x − y‖²).'],
+['sl','C trong soft-margin SVM','C lớn: phạt vi phạm nặng, margin hẹp, variance cao. C nhỏ: margin rộng.'],
+['sl','PAC','Với xác suất ≥ 1 − δ, lỗi thật ≤ ε, dùng số mẫu và thời gian đa thức.'],
+['sl','Haussler bound','m ≥ (1/ε)(ln|H| + ln(1/δ)). Agnostic: (1/2ε²)(…).'],
+['sl','VC dimension của các lớp quen thuộc','Ngưỡng trên đường thẳng: 1. Khoảng: 2. Đường thẳng 2-D: 3. Siêu phẳng d chiều: d + 1. Đa giác lồi: ∞.'],
+['sl','Version space ε-exhausted','Mọi giả thuyết khớp dữ liệu đều có lỗi thật ≤ ε.'],
+['ro','Simulated annealing: xác suất chấp nhận bước tệ hơn','e^(Δ/T) với Δ < 0. T cao: liều; T → 0: hill climbing.'],
+['ro','Khi nào dùng MIMIC?','Khi đánh giá fitness rất đắt và bài toán có cấu trúc (các biến phụ thuộc nhau).'],
+['ro','GA gồm những bước nào?','Đánh giá fitness → chọn lọc → crossover → đột biến → lặp lại.'],
+['ro','Adam: 3 thành phần','Momentum m, RMS v, bias correction m̂ = m/(1 − β₁ᵗ), v̂ = v/(1 − β₂ᵗ). Bước: η·m̂/(√v̂ + ε).'],
+['ro','AdamW update','θ ← θ − η(m̂/(√v̂ + ε) + λθ). Weight decay tách khỏi bước thích nghi.'],
+['ro','Vì sao cần AdamW?','Adam + L2: λθ bị chia cho √v̂ ⇒ weight có gradient lớn gần như không bị regularize. AdamW co đều mọi weight.'],
+['ro','Momentum','v ← βv − ηg; w ← w + v. Triệt dao động, tăng tốc theo hướng ổn định.'],
+['ro','Aleatoric vs epistemic','Aleatoric: nhiễu sẵn có, không giảm. Epistemic: thiếu hiểu biết, giảm khi có thêm dữ liệu.'],
+['ro','Calibration và temperature scaling','Tin 80% thì phải đúng 80%. Chia logit cho T > 1 để bớt tự tin; accuracy không đổi.'],
+['ro','Entropy','H = −Σ p log₂ p; độ bất ngờ trung bình; số bit trung bình tối thiểu.'],
+['ro','Mutual information','I(X;Y) = H(Y) − H(Y|X) = H(X) + H(Y) − H(X,Y) = KL(P(X,Y) ‖ P(X)P(Y)).'],
+['ro','KL divergence','Σ P log(P/Q) ≥ 0, = 0 khi P = Q, không đối xứng.'],
+['ro','Cross-entropy','H(P, Q) = H(P) + KL(P‖Q). Minimize cross-entropy ⇔ minimize KL.'],
+['ro','Bayes rule','P(h|D) = P(D|h)P(h)/P(D).'],
+['ro','MAP vs ML','MAP = argmax P(D|h)P(h). ML = argmax P(D|h). Prior đều ⇒ bằng nhau.'],
+['ro','Nhiễu Gauss ⇒ ?','ML = cực tiểu tổng bình phương sai số.'],
+['ro','Nhãn 0/1 xác suất ⇒ ?','ML = cực tiểu cross-entropy: −Σ[d ln h + (1 − d) ln(1 − h)].'],
+['ro','MDL','argmin length(h) + length(D|h): Occam\'s razor tính bằng bit.'],
+['ro','Bayes optimal classifier','argmax_v Σ_h P(v|h)P(h|D): mọi giả thuyết bỏ phiếu theo posterior.'],
+['ro','Bayes net lưu gì?','P(nút | cha) cho mỗi nút; joint = tích các bảng đó; đồ thị phải không có chu trình.'],
+['ro','Explaining away','A → B ← C: A, C độc lập; quan sát B thì A, C phụ thuộc nhau.'],
+['ro','Naive Bayes','argmax_v P(v)Π P(aᵢ|v). Thuộc tính độc lập với nhau khi biết class. Học = đếm.'],
+['ro','Laplace smoothing','(count + 1)/(n + k) để tránh xác suất 0.'],
+['ul','k-means: 2 bước','Gán điểm vào tâm gần nhất; tâm = trung bình cụm. Lặp tới khi không đổi.'],
+['ul','Vì sao k-means hội tụ?','Lỗi không bao giờ tăng + số cách phân cụm hữu hạn. Nhưng chỉ tối ưu cục bộ.'],
+['ul','k-means++','Chọn tâm tiếp theo với xác suất ∝ D(x)² (bình phương khoảng cách tới tâm gần nhất).'],
+['ul','Single linkage','Khoảng cách cụm = cặp điểm gần nhất; giống MST Kruskal; O(n³); nối được chuỗi.'],
+['ul','Ba tính chất của Kleinberg','Richness, scale-invariance, consistency: không thuật toán nào có đủ cả ba.'],
+['ul','EM: E-step và M-step','E: tính độ thuộc rᵢⱼ. M: π = Nⱼ/n, μ = Σrx/Nⱼ, σ² = Σr(x − μ)²/Nⱼ.'],
+['ul','Tính chất của EM','Likelihood không giảm; có thể kẹt cục bộ; về lý thuyết có thể không hội tụ.'],
+['ul','Silhouette','s = (b − a)/max(a, b); gần 1 là tốt, âm là sai cụm.'],
+['ul','Filter vs wrapper','Filter: nhanh, không dùng learner, bỏ sót tương tác. Wrapper: dùng learner, chính xác, chậm.'],
+['ul','Strongly / weakly relevant','Strong: bỏ đi thì B.O.C. tệ hơn. Weak: có ích với một tập con nào đó. Relevance ≠ usefulness.'],
+['ul','PCA','Hướng phương sai lớn nhất, vuông góc; trị riêng = phương sai; lỗi tái tạo = Σ trị riêng bị bỏ.'],
+['ul','ICA','Thành phần độc lập, phi Gauss (kurtosis); bài toán cocktail party; không thứ tự; không vuông góc.'],
+['ul','Random projection','Chiếu ngẫu nhiên, giữ gần đúng khoảng cách (JL); nhanh; cần nhiều chiều hơn PCA.'],
+['ul','LDA','Có giám sát; w ∝ S_W⁻¹(μ₁ − μ₂); tối đa C − 1 chiều.'],
+['ul','PCA vs ICA trên ảnh khuôn mặt','PCA: eigenface toàn cục (độ sáng, mặt trung bình). ICA: bộ phận cục bộ (mắt, mũi, cạnh).'],
+['ul','Isomap','Đồ thị k-NN → đường ngắn nhất (geodesic) → classical MDS.'],
+['ul','t-SNE: perplexity','2^entropy ≈ số láng giềng hiệu dụng (5–50).'],
+['ul','Điều t-SNE không cho biết','Cỡ cụm và khoảng cách giữa các cụm.'],
+['ul','UMAP vs t-SNE','UMAP: nhanh hơn, giữ cấu trúc toàn cục tốt hơn, có transform() cho điểm mới.'],
+['rl','Bellman equation','U(s) = R(s) + γ maxₐ Σ T(s,a,s′)U(s′).'],
+['rl','Vì sao chiết khấu?','Tổng vô hạn hữu hạn: ≤ R_max/(1 − γ).'],
+['rl','Value iteration vs policy iteration','VI: lặp U, rẻ mỗi vòng, nhiều vòng. PI: đánh giá (giải hệ tuyến tính) + cải thiện, ít vòng, mỗi vòng đắt. Cả hai cần model.'],
+['rl','Thưởng mỗi bước rất âm thì sao?','Agent lao ra lối thoát gần nhất, kể cả cái hố.'],
+['rl','Q-learning update','Q ← (1 − α)Q + α(r + γ max Q(s′,·)). Off-policy.'],
+['rl','Điều kiện hội tụ của Q-learning','Mọi (s, a) được thăm vô hạn lần; Σα = ∞, Σα² < ∞.'],
+['rl','SARSA','Target r + γQ(s′, a′) với a′ là hành động thực sự chọn: on-policy, đi đường an toàn hơn.'],
+['rl','ε-greedy','Xác suất ε chọn ngẫu nhiên, còn lại chọn tốt nhất; giảm ε dần (GLIE).'],
+['rl','Định lý von Neumann','2 người, tổng bằng 0, thông tin đầy đủ: minimax = maximin, có chiến lược thuần tối ưu.'],
+['rl','Mixed strategy: chọn p thế nào?','Chọn p để ĐỐI THỦ bàng quan giữa các lựa chọn.'],
+['rl','Nash equilibrium','Không ai được lợi khi đổi chiến lược một mình.'],
+['rl','Hợp tác với tit-for-tat khi nào? (−1, −9, 0, −6)','Khi γ > 1/6.'],
+['rl','Folk theorem','Chơi lặp: mọi payoff khả thi tốt hơn minmax đều có thể là cân bằng (nhờ đe dọa).'],
+['rl','Subgame perfect','Đe dọa đáng tin: thực hiện nó vẫn là tốt nhất. Pavlov vs Pavlov: có. Grim vs TfT: không.'],
+['rl','Zero-sum vs general-sum stochastic games','Zero-sum: minimax-Q hội tụ, giải bằng LP. General-sum: Nash-Q không hội tụ, Q* không duy nhất.'],
+['rl','DQN có 2 kỹ thuật ổn định nào?','Experience replay và target network.'],
+['rl','Double DQN target','r + γ Q(s′, argmax Q(s′,·;θ); θ⁻).'],
+['rl','Dueling','Q = V + A − trung bình A.'],
+['rl','Rainbow ablation','Quan trọng nhất: PER và n-step; tiếp theo: distributional; ít nhất: dueling, double.']
+];
+L({id:'flashcards',mod:'review',title:'Thẻ ghi nhớ',page:true,lede:'Thẻ hỏi–đáp ngắn để nhớ công thức và khái niệm. Thẻ bạn nhớ sẽ xuất hiện thưa dần; thẻ bạn quên quay lại ngay.',
+html:`<div class="key"><div class="eyebrow">Cách dùng (hệ thống Leitner)</div><p>Đọc mặt trước, tự trả lời trong đầu, rồi lật thẻ. <b>Nhớ</b> thì thẻ lên hộp cao hơn (ít gặp lại); <b>Quên</b> thì thẻ về hộp 1 (gặp lại sớm). Mỗi ngày làm 15–20 phút. Mục tiêu: đưa hết thẻ lên hộp 4–5 trước ngày thi.</p></div><div id="fcTools"></div><div id="fcBox"></div><div id="fcCard"></div>`,
+render(body){let unit='all'; const tools=$('#fcTools',body), boxes=$('#fcBox',body), cardH=$('#fcCard',body); const U={all:'Tất cả',sl:'Unit 1',ro:'Unit 2',ul:'Unit 3',rl:'Unit 4'};
+  const lvl=i=>Store.d.fc[i]||1;
+  function pool(){return FC.map((c,i)=>({c,i})).filter(o=>unit==='all'||o.c[0]===unit)}
+  function pickCard(){const P=pool(); const w=P.map(o=>Math.pow(0.45,lvl(o.i)-1)); const s=w.reduce((a,b)=>a+b,0); let x=Math.random()*s; for(let k=0;k<P.length;k++){x-=w[k]; if(x<=0) return P[k]} return P[P.length-1]}
+  function drawBoxes(){const P=pool(); const cnt=[1,2,3,4,5].map(b=>P.filter(o=>lvl(o.i)===b).length); boxes.innerHTML='<div class="boxes">'+cnt.map((c,k)=>'<div><b>'+c+'</b>Hộp '+(k+1)+'</div>').join('')+'</div><p class="hint">'+P.length+' thẻ · hộp 1 = mới hoặc hay quên, hộp 5 = đã thuộc.</p>'}
+  function show(){const o=pickCard(); const [u,f,bk]=o.c; cardH.innerHTML='<div class="fc"><div class="fc-hd"><span>'+U[u]+' · hộp '+lvl(o.i)+'</span><span>Mặt trước</span></div><div class="front">'+f+'</div><div class="back" hidden>'+bk+'</div><div class="acts"></div></div>';
+    const a=$('.acts',cardH), back=$('.back',cardH);
+    const flip=btn(a,'Lật thẻ',()=>{back.hidden=false; flip.remove(); btn(a,'Nhớ ✓',()=>{Store.d.fc[o.i]=Math.min(5,lvl(o.i)+1); Store.save(); drawBoxes(); show()},'pri sm'); btn(a,'Quên ✗',()=>{Store.d.fc[o.i]=1; Store.save(); drawBoxes(); show()},'sm')},'pri sm')}
+  tools.innerHTML='<div class="rv-tools"><div class="chipsel" id="fcU">'+Object.keys(U).map(k=>'<button type="button" data-u="'+k+'" class="'+(unit===k?'on':'')+'">'+U[k]+'</button>').join('')+'</div></div>';
+  $$('#fcU button',tools).forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.u; $$('#fcU button',tools).forEach(x=>x.classList.toggle('on',x===b)); drawBoxes(); show()}));
+  const rr=h('div',{class:'rv-tools'}); tools.appendChild(rr); btn(rr,'Đặt lại tất cả thẻ về hộp 1',()=>{rr.querySelector('.cf')?null:(()=>{const c=h('span',{class:'cf'}); c.innerHTML='Chắc chắn? '; btn(c,'Đặt lại',()=>{Store.d.fc={}; Store.save(); drawBoxes(); show(); c.remove()},'sm'); btn(c,'Huỷ',()=>c.remove(),'sm'); rr.appendChild(c)})()},'sm');
+  drawBoxes(); show()}});
+
+/* ===================== LỘ TRÌNH ÔN THI ===================== */
+const TIER_A=['decision-trees','regression','neural-networks','nearest-neighbors','boosting','svm','learning-theory','randomized-optimization','adamw','information-theory','bayesian-learning','bayesian-inference','clustering','expectation-maximization','feature-selection','feature-transformation','manifold-learning','mdps','q-learning','game-theory','rainbow-dqn'];
+L({id:'study-plan',mod:'review',title:'Lộ trình ôn thi',page:true,lede:'Nhập ngày thi và tự đánh giá từng bài. Trang sẽ xếp lịch ôn mỗi ngày, bài yếu trước, ngày cuối dành để ôn tổng.',
+html:`<div id="spTop"></div><h2>1 · Tự đánh giá từng bài</h2><p class="hint">Đỏ = chưa hiểu, vàng = tạm được, xanh = chắc. Nhãn "Trọng tâm" = chủ đề có trong problem set (cả phần tính tay lẫn trắc nghiệm). Lựa chọn được lưu trên trình duyệt này.</p><div id="spRate"></div><h2>2 · Lịch ôn của bạn</h2><div id="spPlan"></div><h2>3 · Mỗi buổi ôn (45–60 phút)</h2><ol class="steps"><li><b>10 phút:</b> đọc khung "Hiểu nhanh" tiếng Việt và mục "Nhớ để đi thi" của bài.</li><li><b>15 phút:</b> tự làm phần ví dụ có số và các bài "Work it out" cuối bài.</li><li><b>10 phút:</b> <a href="#drills">Luyện tính tay</a> đúng dạng của bài đó, tới khi đúng liền 3 bài.</li><li><b>10 phút:</b> <a href="#true-false">Đúng hay sai?</a> lọc theo unit, đọc kỹ lý do của câu sai.</li><li><b>5 phút:</b> <a href="#flashcards">Thẻ ghi nhớ</a>. Rồi tự đánh giá lại bài ở mục 1.</li></ol>
+<h2>4 · Đêm trước và sáng ngày thi</h2><ul><li>Không học bài mới. Chỉ lướt <a href="#formulas">Formula sheet</a>, hai cheatsheet PDF, và các thẻ còn ở hộp 1–2.</li><li>Làm lại một bộ 15 câu <a href="#true-false">Đúng hay sai?</a> để khởi động.</li><li>Khi thi, câu chọn nhiều đáp án: xét <b>từng lựa chọn</b> như một câu đúng/sai riêng; cảnh giác với "always / never / guarantees".</li><li>Câu tính toán: viết công thức trước, thay số sau. Đề thường cho điểm cả cách làm.</li><li>Ngủ đủ giấc. Trí nhớ được củng cố khi ngủ; thức khuya nhồi thêm thường được ít hơn mất.</li></ul>`,
+render(body){const top=$('#spTop',body), rate=$('#spRate',body), plan=$('#spPlan',body);
+  const lessons=LESSONS.filter(l=>!l.page&&l.id!=='what-is-ml');
+  const today=new Date(); today.setHours(0,0,0,0); const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const id=CUR+'-date';
+  top.innerHTML='<div class="donebar" style="margin-top:6px"><label for="'+id+'"><b>Ngày thi:</b></label><input type="date" id="'+id+'" value="'+(Store.d.examDate||'')+'" min="'+iso(today)+'" style="font:500 .95rem var(--f-body);padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"><span id="spLeft" class="hint" style="font-size:.9rem"></span></div>';
+  $('input',top).addEventListener('change',e=>{Store.d.examDate=e.target.value; Store.save(); drawPlan()});
+  function drawRate(){rate.innerHTML=''; ['sl','ro','ul','rl'].forEach(m=>{const md=MODULES.find(x=>x.id===m); const g=h('div'); g.innerHTML='<h3>'+md.unit+' · '+md.title+'</h3>'; lessons.filter(l=>l.mod===m).forEach(l=>{const rw=h('div',{class:'rate'}); rw.innerHTML='<a href="#'+l.id+'">'+l.title+(TIER_A.includes(l.id)?'<span class="tier a">Trọng tâm</span>':'<span class="tier b">Phụ</span>')+'</a>'; const sg=h('div',{class:'seg',role:'group','aria-label':'Mức hiểu: '+l.title}); [[1,'Chưa hiểu','r1'],[2,'Tạm','r2'],[3,'Chắc','r3']].forEach(([v,t,c])=>{const b=h('button',{type:'button',class:c+((Store.d.rate[l.id]||0)===v?' on':''),'aria-pressed':(Store.d.rate[l.id]||0)===v?'true':'false',id:CUR+'-rt'+(++UID)},t); b.addEventListener('click',()=>{Store.d.rate[l.id]=v; Store.save(); drawRate(); drawPlan()}); sg.appendChild(b)}); rw.appendChild(sg); g.appendChild(rw)}); rate.appendChild(g)})}
+  function drawPlan(){const left=$('#spLeft',top); let days; if(Store.d.examDate){const ex=new Date(Store.d.examDate+'T00:00:00'); days=Math.round((ex-today)/864e5); left.textContent=days>0?'còn '+days+' ngày':days===0?'thi hôm nay, chúc bạn may mắn!':'ngày thi đã qua'} else {days=7; left.textContent='chưa chọn ngày: tạm xếp lịch 7 ngày'}
+    if(days<0){plan.innerHTML='<p class="hint">Chọn ngày thi mới để xếp lịch.</p>'; return}
+    const score=l=>{const r=Store.d.rate[l.id]||0; const base=r===0?1.5:r===1?0:r===2?2:4; return base+(TIER_A.includes(l.id)?0:1)};
+    const order=lessons.slice().sort((a,b)=>score(a)-score(b)); const todo=order.filter(l=>(Store.d.rate[l.id]||0)!==3); const strong=order.filter(l=>(Store.d.rate[l.id]||0)===3);
+    const studyDays=Math.max(1,days); const slots=Math.max(1,studyDays-1); const per=Math.max(1,Math.ceil(todo.length/slots)); let html=''; const nm=['CN','T2','T3','T4','T5','T6','T7'];
+    if(days<=1){html+='<div class="plan-day today"><h4>Hôm nay ('+(days===0?'ngày thi':'trước ngày thi')+'): ôn cấp tốc</h4><ul><li>Lướt khung "Hiểu nhanh" của các bài đỏ/vàng: '+(todo.slice(0,8).map(l=>'<a href="#'+l.id+'">'+l.title+'</a>').join(', ')||'không còn bài yếu')+'.</li><li>Hai bộ <a href="#true-false">Đúng hay sai?</a> (30 câu).</li><li><a href="#flashcards">Thẻ ghi nhớ</a> hộp 1–2, <a href="#formulas">Formula sheet</a>.</li><li>Ngủ sớm.</li></ul></div>'; plan.innerHTML=html; return}
+    for(let d=0;d<slots;d++){const dt=new Date(today); dt.setDate(dt.getDate()+d); const chunk=todo.slice(d*per,(d+1)*per); const rev=strong.length?strong[d%strong.length]:null; if(!chunk.length&&!rev) continue;
+      html+='<div class="plan-day'+(d===0?' today':'')+'"><h4>'+(d===0?'Hôm nay · ':'')+nm[dt.getDay()]+' '+dt.getDate()+'/'+(dt.getMonth()+1)+'</h4><ul>'+chunk.map(l=>'<li>Học <a href="#'+l.id+'">'+l.title+'</a>'+((Store.d.rate[l.id]||0)===1?' <span class="tier a">chưa hiểu</span>':'')+'</li>').join('')+(rev?'<li>Ôn nhanh bài đã chắc: <a href="#'+rev.id+'">'+rev.title+'</a> (chỉ đọc "Nhớ để đi thi")</li>':'')+'<li>20 phút <a href="#drills">Luyện tính tay</a> + 15 câu <a href="#true-false">Đúng hay sai?</a></li></ul></div>'}
+    const last=new Date(today); last.setDate(last.getDate()+slots);
+    html+='<div class="plan-day"><h4>'+nm[last.getDay()]+' '+last.getDate()+'/'+(last.getMonth()+1)+' · ngày ôn tổng</h4><ul><li>Không học bài mới.</li><li>2 bộ <a href="#true-false">Đúng hay sai?</a> (tất cả unit), xem lại các câu sai.</li><li>Thẻ ghi nhớ còn ở hộp 1–3; <a href="#formulas">Formula sheet</a>; hai cheatsheet PDF.</li>'+(LESSONS.find(l=>l.id==='problem-set')?'<li>Đọc lại lời giải <a href="#problem-set">problem set</a>, nhất là các bài MDP, Nash, PCA.</li>':'')+'<li>Ngủ sớm.</li></ul></div>';
+    plan.innerHTML=html}
+  drawRate(); drawPlan()}});
+
+/* ---------- order review pages + home buttons ---------- */
+(function(){const want=['study-plan','drills','true-false','flashcards','problem-set','connections','formulas','practice-exam','review-mistakes','glossary']; const rev=want.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean); const rest=LESSONS.filter(l=>!rev.includes(l)); LESSONS.length=0; rest.concat(rev).forEach(l=>LESSONS.push(l));
+  const _rh=renderHome; renderHome=function(){_rh(); const rowEl=$('.hero .row'); if(rowEl){const box=h('div',{class:'key',style:'margin-top:18px'}); box.innerHTML='<div class="eyebrow">Ôn thi cuối kỳ</div><p>Bắt đầu từ <a href="#study-plan"><b>Lộ trình ôn thi</b></a>: nhập ngày thi, tự đánh giá, rồi làm theo lịch. Công cụ: <a href="#drills">Luyện tính tay</a> · <a href="#true-false">Đúng hay sai?</a> · <a href="#flashcards">Thẻ ghi nhớ</a>.</p>'; rowEl.parentNode.insertBefore(box,rowEl.nextSibling)}}})();
+
 document.getElementById('navToggle').addEventListener('click',e=>{const s=document.getElementById('side'); s.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded',s.classList.contains('open'))});
 route();
 </script>
