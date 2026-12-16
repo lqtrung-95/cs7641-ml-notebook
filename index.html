@@ -4933,26 +4933,27 @@ function mcaCard(host,idx,opt){/* opt: {exam, onCheck} → trả về {grade()} 
   const bs=order.map(j=>{const b=h('button',{type:'button',class:'ms-opt','aria-pressed':'false'},'<span class="bx">✓</span><span class="tx">'+ops[j][0]+'</span>'); b.addEventListener('click',()=>{if(b.disabled) return; sel.has(j)?sel.delete(j):sel.add(j); b.setAttribute('aria-pressed',sel.has(j))}); box.appendChild(b); return [b,j]});
   c.appendChild(box); const row=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'}); c.appendChild(row); const res=h('div',{class:'res',hidden:''}); c.appendChild(res);
   let graded=null;
-  function grade(){ if(graded) return graded; let good=0;
+  function grade(){ if(graded) return graded; let good=0, tp=0, fp=0, nT=ops.filter(o=>o[1]).length;
     bs.forEach(([b,j])=>{const [t,ok,why]=ops[j]; const ch=sel.has(j); b.disabled=true;
       if(ch&&ok) b.classList.add('right'); else if(ch&&!ok) b.classList.add('wrong'); else if(!ch&&ok) b.classList.add('missed');
-      if(ch===!!ok) good++; $('.tx',b).innerHTML='<span class="vt '+(ok?'yes':'no')+'">'+(ok?'TRUE':'FALSE')+'</span>'+t+'<span class="why2">'+why+'</span>'});
-    const all=good===ops.length; res.hidden=false; res.innerHTML=all?'<b class="ok">Đúng trọn vẹn.</b>':'<b class="no">Đúng '+good+'/'+ops.length+' phương án.</b> Viền xanh đứt nét = phương án đúng mà bạn bỏ sót.';
-    Store.d.mca=Store.d.mca||{}; Store.d.mca[MCA_KEY[idx]]=all?1:0; Store.save(); row.remove(); graded={good,all,n:ops.length,lid}; opt.onCheck&&opt.onCheck(graded); return graded}
+      if(ch===!!ok) good++; if(ch&&ok) tp++; if(ch&&!ok) fp++; $('.tx',b).innerHTML='<span class="vt '+(ok?'yes':'no')+'">'+(ok?'TRUE':'FALSE')+'</span>'+t+'<span class="why2">'+why+'</span>'});
+    const pts=Math.max(0,tp-fp)/nT, all=tp===nT&&fp===0; res.hidden=false;
+    res.innerHTML=(all?'<b class="ok">Đúng trọn vẹn: 1/1 điểm.</b>':'<b class="no">Điểm theo cách chấm của đề: '+(Math.round(pts*100)/100)+'/1</b> ('+tp+' đúng đã chọn − '+fp+' sai đã chọn, chia cho '+nT+' đáp án đúng; không âm).')+(all?'':' Viền xanh đứt nét = đáp án đúng bạn bỏ sót.');
+    Store.d.mca=Store.d.mca||{}; Store.d.mca[MCA_KEY[idx]]=all?1:0; Store.save(); row.remove(); graded={good,all,n:ops.length,lid,pts}; opt.onCheck&&opt.onCheck(graded); return graded}
   if(!opt.exam){btn(row,'Kiểm tra',grade,'pri sm')}
   host.appendChild(c); return {grade}}
 
 L({id:'msq',mod:'review',title:'Luyện đề MCA',page:true,lede:'Final exam chỉ có câu hỏi chọn nhiều đáp án (MCA) giống Part 2 của problem set. Trang này có '+MCA.length+' tình huống phủ cả 24 bài (bản riêng có thêm 22 câu Part 2 của problem set), mỗi câu 6 phát biểu để tự xét đúng/sai. Đề tiếng Anh như lúc thi, giải thích tiếng Việt.',
-html:`<div class="key"><div class="eyebrow">Cách làm câu MCA</div><p>Xét <b>từng phát biểu như một câu đúng/sai độc lập</b>; đừng đoán theo số lượng đáp án. Các từ tuyệt đối (<i>always, never, guarantees, only, cannot, exactly</i>) thường là bẫy. Với mỗi phát biểu, hỏi: <b>cơ chế nào làm nó đúng?</b> Nếu không nêu được cơ chế, đừng chọn. Sau khi chấm, đọc giải thích của <b>cả phương án bạn làm đúng</b>.</p></div>
+html:`<div class="key"><div class="eyebrow">Cách làm câu MCA</div><p><b>Cách chấm của final:</b> mỗi đáp án đúng bạn chọn được cộng, mỗi đáp án sai bạn chọn bị trừ ngang bằng, bỏ trống không được không mất; điểm mỗi câu không âm và câu nào cũng có ít nhất 1 đáp án đúng. Vậy: <b>chỉ chọn khi chắc</b>, nhưng <b>đừng bỏ trống cả câu</b> (luôn chọn ít nhất phương án bạn tin nhất). Xét <b>từng phát biểu như một câu đúng/sai độc lập</b>; đừng đoán theo số lượng đáp án. Các từ tuyệt đối (<i>always, never, guarantees, only, cannot, exactly</i>) thường là bẫy. Với mỗi phát biểu, hỏi: <b>cơ chế nào làm nó đúng?</b> Nếu không nêu được cơ chế, đừng chọn. Sau khi chấm, đọc giải thích của <b>cả phương án bạn làm đúng</b>.</p></div>
 <div class="mca-mode" id="mcaMode"></div><div id="mcaTools"></div><div id="mcaBody"></div>`,
-render(body){Store.d.mca=Store.d.mca||{}; let mode='practice', unit='all', onlyWrong=false, examN=15;
+render(body){Store.d.mca=Store.d.mca||{}; let mode='practice', unit='all', onlyWrong=false, examN=15, inScope=true; const OUT=['manifold-learning','rainbow-dqn'];
   const U={all:'Tất cả',sl:'Unit 1',ro:'Unit 2',ul:'Unit 3',rl:'Unit 4'};
   const mm=$('#mcaMode',body), tools=$('#mcaTools',body), out=$('#mcaBody',body);
   function stat(){let d=0,o=0; MCA.forEach((_,i)=>{const v=Store.d.mca[MCA_KEY[i]]; if(v!=null){d++; o+=v}}); return {d,o}}
   function drawMode(){mm.innerHTML=''; const c=h('div',{class:'chipsel'}); [['practice','Luyện tập'],['exam','Thi thử']].forEach(([k,t])=>{const b=h('button',{type:'button',class:mode===k?'on':''},t); b.addEventListener('click',()=>{mode=k; drawMode(); draw()}); c.appendChild(b)}); mm.appendChild(c)}
-  function pool(){return MCA.map((_,i)=>i).filter(i=>(unit==='all'||MCA_UNIT(MCA[i][0])===unit)&&(!onlyWrong||Store.d.mca[MCA_KEY[i]]!==1))}
-  function toolsHtml(extra){const s=stat(); tools.innerHTML='<div class="rv-tools"><div class="chipsel" id="mcU">'+Object.keys(U).map(k=>'<button type="button" data-u="'+k+'" class="'+(unit===k?'on':'')+'">'+U[k]+'</button>').join('')+'</div></div>'+extra+'<p class="hint" id="mcaStat">Đã làm '+s.d+' / '+MCA.length+' câu · đúng trọn vẹn '+s.o+'.</p>';
-    $$('#mcU button',tools).forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.u; draw()}))}
+  function pool(){return MCA.map((_,i)=>i).filter(i=>(!inScope||!OUT.includes(MCA[i][0]))&&(unit==='all'||MCA_UNIT(MCA[i][0])===unit)&&(!onlyWrong||Store.d.mca[MCA_KEY[i]]!==1))}
+  function toolsHtml(extra){const s=stat(); tools.innerHTML='<div class="rv-tools"><div class="chipsel" id="mcU">'+Object.keys(U).map(k=>'<button type="button" data-u="'+k+'" class="'+(unit===k?'on':'')+'">'+U[k]+'</button>').join('')+'</div></div>'+extra+'<label class="hint" style="display:flex;gap:6px;align-items:center;margin:.3rem 0"><input type="checkbox" id="mcS" '+(inScope?'checked':'')+'> Chỉ phạm vi thi (bỏ Manifold learning = UL4 và Rainbow = RL5)</label><p class="hint" id="mcaStat">Đã làm '+s.d+' / '+MCA.length+' câu · đúng trọn vẹn '+s.o+'.</p>';
+    $$('#mcU button',tools).forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.u; draw()})); $('#mcS',tools).addEventListener('change',e=>{inScope=e.target.checked; draw()})}
   const upd=()=>{const s=stat(), e=$('#mcaStat',tools); if(e) e.textContent='Đã làm '+s.d+' / '+MCA.length+' câu · đúng trọn vẹn '+s.o+'.'};
   function draw(){out.innerHTML='';
     if(mode==='practice'){toolsHtml('<label class="hint" style="display:flex;gap:6px;align-items:center;margin:.3rem 0"><input type="checkbox" id="mcW" '+(onlyWrong?'checked':'')+'> Chỉ hiện câu chưa đúng trọn vẹn</label>');
@@ -4966,9 +4967,9 @@ render(body){Store.d.mca=Store.d.mca||{}; let mode='practice', unit='all', onlyW
     const info=h('p',{class:'hint'},'Chọn mọi phương án đúng ở từng câu, xong hết rồi bấm <b>Nộp bài</b> ở cuối. Gợi ý thời gian: khoảng 1.5 phút mỗi câu.'); out.appendChild(info);
     const cards=p.map((i,k)=>mcaCard(out,i,{exam:true,shuffle:true,num:'Câu '+(k+1)+'/'+p.length}));
     const bar=h('div',{class:'mca-bar'}); out.appendChild(bar);
-    btn(bar,'Nộp bài',()=>{const gs=cards.map(c=>c.grade()); bar.remove(); const opts=gs.reduce((s,g)=>s+g.good,0), tot=gs.reduce((s,g)=>s+g.n,0), full=gs.filter(g=>g.all).length; const mins=Math.round((Date.now()-t0)/60000);
+    btn(bar,'Nộp bài',()=>{const gs=cards.map(c=>c.grade()); bar.remove(); const opts=gs.reduce((s,g)=>s+g.pts,0), tot=gs.length, full=gs.filter(g=>g.all).length; const mins=Math.round((Date.now()-t0)/60000);
       const weak={}; gs.forEach(g=>{if(!g.all) weak[g.lid]=(weak[g.lid]||0)+1});
-      const sc=h('div',{class:'mca-score'}); sc.innerHTML='<div class="eyebrow">Kết quả</div><div class="big">'+Math.round(opts/tot*100)+'%</div><p>Đúng '+opts+'/'+tot+' phương án · '+full+'/'+gs.length+' câu đúng trọn vẹn · '+mins+' phút.</p>'+(Object.keys(weak).length?'<p><b>Nên đọc lại:</b></p><ul>'+Object.entries(weak).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const l=LESSONS.find(x=>x.id===id); return '<li><a href="#'+id+'">'+(l?l.title:id)+'</a> · sai '+n+' câu</li>'}).join('')+'</ul>':'<p>Không sai câu nào. Xuất sắc!</p>');
+      const sc=h('div',{class:'mca-score'}); sc.innerHTML='<div class="eyebrow">Kết quả</div><div class="big">'+Math.round(opts/tot*100)+'%</div><p>'+(Math.round(opts*10)/10)+'/'+tot+' điểm (chấm như đề thật: chọn sai bị trừ, bỏ trống không được điểm) · '+full+'/'+gs.length+' câu đúng trọn vẹn · '+mins+' phút.</p>'+(Object.keys(weak).length?'<p><b>Nên đọc lại:</b></p><ul>'+Object.entries(weak).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const l=LESSONS.find(x=>x.id===id); return '<li><a href="#'+id+'">'+(l?l.title:id)+'</a> · sai '+n+' câu</li>'}).join('')+'</ul>':'<p>Không sai câu nào. Xuất sắc!</p>');
       out.insertBefore(sc,out.firstChild); const again=h('div'); sc.appendChild(again); btn(again,'Làm đề mới',startExam,'sm'); upd(); window.scrollTo({top:out.getBoundingClientRect().top+window.scrollY-80})},'pri')}
   drawMode(); draw()}});
 
