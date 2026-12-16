@@ -4745,11 +4745,21 @@ function symDecorate(root){const id=CUR; $$('.f',root).forEach(f=>{ if(f.closest
 .sym summary{cursor:pointer;padding:7px 12px;color:var(--accent);font-weight:600;font-size:.85rem} .sym dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;padding:2px 12px 10px}
 .sym dt{font-family:var(--f-mono);font-weight:700;color:var(--ink)} .sym dd{margin:0;min-width:0}
 @media (max-width:520px){.sym dl{grid-template-columns:1fr}.sym dd{margin-bottom:4px}}
-@media print{.lang-fab{display:none}}`; document.head.appendChild(s);
-  const fab=h('div',{class:'lang-fab',role:'group','aria-label':'Language'}); fab.innerHTML='<button type="button" data-l="en" title="English">EN</button><button type="button" data-l="vi" title="Tiếng Việt">VI</button>';
+.lang-fab{align-items:center} .lang-key{font:600 .7rem/1 var(--f-mono);color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:3px 6px;margin:0 6px 0 4px}
+@media (hover:none){.lang-key{display:none}}
+.lang-tip{position:fixed;z-index:61;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);font:500 .85rem var(--f-body);padding:8px 12px;border-radius:8px;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.lang-tip.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.lang-tip{transition:none}}
+@media print{.lang-fab,.lang-tip{display:none}}`; document.head.appendChild(s);
+  const fab=h('div',{class:'lang-fab',role:'group','aria-label':'Language'}); fab.innerHTML='<button type="button" data-l="en" title="English (phím L)">EN</button><button type="button" data-l="vi" title="Tiếng Việt (phím L)">VI</button><kbd class="lang-key" aria-hidden="true">L</kbd>';
   document.body.appendChild(fab);
   const sync=()=>{$$('button',fab).forEach(b=>{b.classList.toggle('on',b.dataset.l===LANG); b.setAttribute('aria-pressed',b.dataset.l===LANG)}); document.documentElement.lang=LANG};
-  $$('button',fab).forEach(b=>b.addEventListener('click',()=>{if(LANG===b.dataset.l) return; LANG=b.dataset.l; try{localStorage.setItem('mlnb-lang',JSON.stringify(LANG))}catch(e){} sync(); const y=window.scrollY; route(); window.scrollTo(0,y)}));
+  const setLang=l=>{if(LANG===l) return; LANG=l; try{localStorage.setItem('mlnb-lang',JSON.stringify(LANG))}catch(e){} sync(); const y=window.scrollY; route(); window.scrollTo(0,y)};
+  $$('button',fab).forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
+  const tip=h('div',{class:'lang-tip',role:'status','aria-live':'polite'}); document.body.appendChild(tip); let tipT=0;
+  document.addEventListener('keydown',e=>{ if(e.key!=='l'&&e.key!=='L') return; if(e.ctrlKey||e.metaKey||e.altKey) return;
+    const t=e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault(); setLang(LANG==='vi'?'en':'vi'); tip.textContent=LANG==='vi'?'Tiếng Việt · nhấn L để đổi lại':'English · press L to switch back'; tip.classList.add('on'); clearTimeout(tipT); tipT=setTimeout(()=>tip.classList.remove('on'),1600)});
   sync();
   const or=route; route=function(){mo.disconnect(); or(); symDecorate(document.querySelector('main')||document.body); if(LANG==='vi'){i18nApply(document.querySelector('main')); i18nApply(document.querySelector('#side'))} startMO()};
   window.removeEventListener('hashchange',or); window.addEventListener('hashchange',route);
