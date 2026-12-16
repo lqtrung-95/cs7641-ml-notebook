@@ -4682,18 +4682,295 @@ const MSQ=[
  ['Subgame perfection rules out threats that would not be carried out.',1,'Đe dọa phải đáng tin.']]]
 ];
 
-(function(){const want=MSQ.length;
-L({id:'msq',mod:'review',title:'Chọn nhiều đáp án',page:true,lede:'Câu hỏi "Select all that apply" theo tình huống, đúng kiểu quiz và đề thi của khóa: mỗi phát biểu phải tự xét đúng hay sai. Đề viết bằng tiếng Anh như khi đi thi, lời giải thích bằng tiếng Việt.',
-html:`<div class="key"><div class="eyebrow">Mẹo làm dạng này</div><p>Đọc từng phát biểu như một câu đúng/sai riêng. Cảnh giác với các từ tuyệt đối như <b>always, never, guarantees, only, cannot</b>: phần lớn là sai. Phát biểu có <b>can, may, often, usually</b> thường đúng nếu cơ chế đúng.</p></div><div id="msqTools"></div><div id="msqList"></div>`,
-render(body){const U={all:'Tất cả',sl:'Unit 1',ro:'Unit 2',ul:'Unit 3',rl:'Unit 4'}; let unit='all'; const tools=$('#msqTools',body), list=$('#msqList',body);
-  function draw(){const items=MSQ.filter(m=>unit==='all'||m[0]===unit); let done=0, ok=0; MSQ.forEach((m,i)=>{const v=Store.d.ms['msq'+i+'#0']; if(v!=null){done++; ok+=v}});
-    tools.innerHTML='<div class="rv-tools"><div class="chipsel" id="msU">'+Object.keys(U).map(k=>'<button type="button" data-u="'+k+'" class="'+(unit===k?'on':'')+'">'+U[k]+'</button>').join('')+'</div></div><p class="hint">Đã làm '+done+' / '+want+' câu, đúng trọn vẹn '+ok+'.</p>';
-    $$('#msU button',tools).forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.u; draw()}));
-    list.innerHTML=''; items.forEach(m=>{const i=MSQ.indexOf(m); const host=h('div'); list.appendChild(host);
-      renderMulti(host,[{q:m[1],opts:m[2].map(([t,ok,w])=>[t,!!ok,w]),tag:U[m[0]]}],'msq'+i,{prefix:'Q'+(i+1)+' ',onAnswer:()=>{let d=0,o=0; MSQ.forEach((m,k)=>{const v=Store.d.ms['msq'+k+'#0']; if(v!=null){d++; o+=v}}); const hn=$('.hint',tools); if(hn) hn.textContent='Đã làm '+d+' / '+want+' câu, đúng trọn vẹn '+o+'.'}});
-      const qn=$('.qn',host); if(qn) qn.textContent='Q'+(i+1)+' · '+U[m[0]]+' · SELECT ALL THAT APPLY'})}
-  draw()}});
-})();
+
+/* ===================== LUYỆN ĐỀ MCA (final exam = chỉ MCA) ===================== */
+/* bài học cho 28 câu cũ trong MSQ (theo thứ tự) */
+const MSQ_LES=['decision-trees','regression','evaluation','neural-networks','training-networks','nearest-neighbors','nearest-neighbors','boosting','boosting','svm','learning-theory','randomized-optimization','adamw','information-theory','bayesian-learning','bayesian-inference','clustering','feature-selection','feature-selection','feature-transformation','feature-transformation','manifold-learning','mdps','mdps','q-learning','q-learning','game-theory','game-theory'];
+/* [lessonId, tình huống, [[phát biểu, đúng?, giải thích]]] */
+const MCA_NEW=[
+['what-is-ml','Statements about inductive bias and the learning setting.',[
+ ['Without some inductive bias, a learner has no basis to generalize beyond the training examples.',1,'Mọi hàm khớp dữ liệu train đều ngang nhau nếu không có giả định thêm.'],
+ ['Restriction bias limits which hypotheses can be represented at all.',1,'Ví dụ: mô hình tuyến tính không biểu diễn được hình tròn.'],
+ ['Preference bias decides which of the consistent hypotheses is chosen.',1,'Ví dụ: ID3 thích cây ngắn.'],
+ ['Given enough data, induction is guaranteed to produce the correct rule.',0,'Quy nạp không bao giờ được đảm bảo; chỉ có xác suất (PAC).'],
+ ['Supervised learning can be viewed as function approximation.',1,'Tìm f sao cho f(x) ≈ y.'],
+ ['Unsupervised learning needs labels to compute its objective during training.',0,'Không có nhãn; nó mô tả cấu trúc của x.']]],
+['what-is-ml','Classify the following learning problems.',[
+ ['Predicting a house price from its features is regression.',1,'Đầu ra là số thực.'],
+ ['Spam detection is regression because the output is encoded as 0/1.',0,'Đầu ra là loại → phân loại, dù mã hóa bằng số.'],
+ ['Grouping customers without predefined segments is clustering.',1,'Không nhãn, tìm cấu trúc.'],
+ ['Learning to play a game from win/loss signals at the end is reinforcement learning.',1,'Phần thưởng đến muộn.'],
+ ['In reinforcement learning, the agent\'s actions can change the data it observes next.',1,'Khác học có giám sát, dữ liệu phụ thuộc hành động.'],
+ ['In supervised learning the training labels are assumed to be noise-free.',0,'Nhãn thật thường có nhiễu; đó là lý do overfitting nguy hiểm.']]],
+['decision-trees','ID3 with discrete and continuous attributes.',[
+ ['A continuous attribute can be split by a threshold and reused deeper with a different threshold.',1,'tuổi ≥ 30 rồi tuổi ≥ 45.'],
+ ['Testing the same discrete attribute twice on one path adds information.',0,'Giá trị đã biết, câu hỏi thứ hai vô ích.'],
+ ['Gain ratio penalizes attributes that split data into many small subsets.',1,'Chia cho SplitInfo.'],
+ ['The information gain of any split can be negative.',0,'Gain = mutual information ≥ 0.'],
+ ['A node whose examples all share one label has entropy 0.',1,'Không còn bất định.'],
+ ['Post-pruning with a validation set can reduce overfitting.',1,'Gộp nhánh nếu validation không tệ đi.']]],
+['decision-trees','What decision trees can represent and how they behave.',[
+ ['A regression tree minimizing squared error predicts the mean target in each leaf.',1,'Trung bình tối thiểu tổng bình phương.'],
+ ['Parity (XOR) of n boolean attributes needs a tree with exponentially many nodes.',1,'Mọi đường phải kiểm tra mọi thuộc tính.'],
+ ['AND of n attributes can be represented with a number of nodes linear in n.',1,'Một chuỗi, gặp false là ra.'],
+ ['Standard decision trees produce axis-aligned decision boundaries.',1,'Mỗi phép chia theo một thuộc tính.'],
+ ['Decision trees cannot handle categorical features.',0,'Thuộc tính rời rạc là trường hợp tự nhiên nhất.'],
+ ['Growing a deeper tree tends to lower bias and raise variance.',1,'Cây sâu khớp chi tiết hơn.']]],
+['regression','Linear regression, error functions and generalization.',[
+ ['Least squares is the maximum-likelihood fit when labels have zero-mean Gaussian noise.',1,'Log của Gauss → bình phương.'],
+ ['Training error is an unbiased estimate of generalization error.',0,'Lạc quan giả: mô hình đã thấy các điểm đó.'],
+ ['Cross-validation lets you choose hyperparameters without touching the test set.',1,'Đúng mục đích của nó.'],
+ ['Gradient descent on squared error for linear regression can get stuck in bad local minima.',0,'Hàm lồi, chỉ có một cực tiểu toàn cục.'],
+ ['Outliers influence squared error more than absolute error.',1,'Bình phương phóng đại lỗi lớn.'],
+ ['With more training data, the variance of the fitted model usually decreases.',1,'Mẫu nhiều thì ít dao động.']]],
+['evaluation','Reading learning curves and validation curves.',[
+ ['If training and validation error converge at a high value, more data is unlikely to help much.',1,'Bias cao.'],
+ ['A large gap between training and validation error suggests high variance.',1,'Overfitting.'],
+ ['Choosing hyperparameters on the test set gives an optimistic estimate of performance.',1,'Rò rỉ thông tin test.'],
+ ['Stratified folds keep class proportions similar across folds.',1,'Quan trọng khi mất cân bằng.'],
+ ['Fitting a scaler on all data before cross-validation is safe because scaling is unsupervised.',0,'Vẫn rò rỉ thống kê của fold validation.'],
+ ['A validation curve varies one hyperparameter while the training data stay fixed.',1,'Còn learning curve thay đổi lượng dữ liệu.']]],
+['neural-networks','Perceptron rule versus gradient descent (delta rule).',[
+ ['The perceptron rule converges in finitely many steps if the data are linearly separable.',1,'Định lý hội tụ perceptron.'],
+ ['The delta rule uses the unthresholded output of the unit.',1,'a = Σwx, chưa qua ngưỡng.'],
+ ['On non-separable data the perceptron rule converges to the minimum-error line.',0,'Nó không dừng, cứ dao động.'],
+ ['Gradient descent through hidden layers requires differentiable activations.',1,'Cần đạo hàm cho chain rule.'],
+ ['Backpropagation computes all weight gradients at a cost comparable to a forward pass.',1,'Một lượt quét ngược.'],
+ ['Backpropagation is guaranteed to reach the global minimum of the training loss.',0,'Mặt lỗi không lồi.']]],
+['neural-networks','Representational power and bias of neural networks.',[
+ ['One hidden layer with enough units can approximate any continuous function.',1,'Xấp xỉ vạn năng.'],
+ ['Large neural networks have a strong restriction bias.',0,'Biểu diễn gần như mọi thứ → restriction bias yếu.'],
+ ['Starting from small random weights biases learning toward simpler functions.',1,'Preference bias của thuật toán.'],
+ ['Early stopping acts as a form of regularization.',1,'Dừng trước khi trọng số lớn.'],
+ ['Allowing larger weights generally increases the complexity of functions a network can express.',1,'Sigmoid ra khỏi vùng tuyến tính.'],
+ ['Adding hidden layers always improves generalization.',0,'Tăng sức chứa có thể tăng overfit.']]],
+['nearest-neighbors','Lazy learning and the bias of k-NN.',[
+ ['k-NN has essentially no training cost beyond storing the data.',1,'Lazy.'],
+ ['Brute-force k-NN query time grows with the size of the training set.',1,'Phải tính khoảng cách tới mọi điểm.'],
+ ['k-NN assumes that nearby points tend to have similar labels.',1,'Tính cục bộ.'],
+ ['k-NN is an eager learner.',0,'Lazy: hoãn việc tới lúc truy vấn.'],
+ ['With unweighted Euclidean distance, k-NN treats every feature as equally important.',1,'Một preference bias quan trọng.'],
+ ['Distance-weighted voting can never change a prediction compared with uniform voting.',0,'Hàng xóm gần có thể lật kết quả.']]],
+['boosting','AdaBoost mechanics.',[
+ ['Later weak learners concentrate on examples earlier learners got wrong.',1,'Nhờ đánh lại trọng số.'],
+ ['The final AdaBoost hypothesis is a weighted vote of the weak learners.',1,'sign(Σαh).'],
+ ['A weak learner with weighted error above 0.5 would receive a negative α.',1,'ln((1−ε)/ε) < 0: phiếu bị đảo ngược.'],
+ ['Boosting can only be used with decision stumps.',0,'Learner yếu nào cũng được.'],
+ ['If each learner beats chance by at least γ, training error shrinks exponentially in the number of rounds.',1,'≤ e^(−2Tγ²).'],
+ ['Boosting can reduce variance but never bias.',0,'Boosting chủ yếu giảm bias.']]],
+['svm','Kernels and the SVM optimization problem.',[
+ ['The kernel trick works because the dual uses the data only through dot products.',1,'Thay xᵀy bằng K(x,y).'],
+ ['Any symmetric function of two points is a valid kernel.',0,'Cần điều kiện Mercer (nửa xác định dương).'],
+ ['An RBF kernel with very large γ tends to overfit.',1,'Mỗi điểm thành một hòn đảo.'],
+ ['Maximizing the margin is equivalent to minimizing ‖w‖² subject to the constraints.',1,'Margin = 2/‖w‖.'],
+ ['In a typical solution most αᵢ are zero.',1,'Chỉ support vector khác 0.'],
+ ['SVM training is a non-convex problem with many local minima.',0,'Quy hoạch bậc hai lồi.']]],
+['learning-theory','VC dimension.',[
+ ['Linear separators with a bias term in ℝᵈ have VC dimension d + 1.',1,'Đường thẳng trong mặt phẳng: 3.'],
+ ['Intervals on the real line have VC dimension 2.',1,'Không tạo được (+, −, +).'],
+ ['If H shatters some set of 3 points, then VC(H) ≥ 3.',1,'Một tập là đủ cho cận dưới.'],
+ ['To show VC(H) < 4, it suffices to find one set of 4 points that cannot be shattered.',0,'Phải chứng minh MỌI tập 4 điểm đều không shatter được.'],
+ ['A hypothesis class is PAC-learnable if and only if its VC dimension is finite.',1,'Kết quả cơ bản.'],
+ ['For a finite class, VC(H) ≤ log₂|H|.',1,'Shatter d điểm cần 2ᵈ giả thuyết.']]],
+['learning-theory','PAC learning and version spaces.',[
+ ['A consistent learner always outputs a hypothesis from the version space.',1,'Định nghĩa version space.'],
+ ['A version space is ε-exhausted when every hypothesis in it has true error at most ε.',1,'Định nghĩa.'],
+ ['PAC learning requires outputting the exact target concept.',0,'Chỉ cần xấp xỉ (ε) với xác suất cao (1 − δ).'],
+ ['δ is the probability that learning fails to reach error ε.',1,'"Probably".'],
+ ['The Haussler bound assumes training and test examples come from the same distribution.',1,'D giống nhau.'],
+ ['Doubling the number of hypotheses doubles the number of samples needed.',0,'Chỉ cộng thêm ln2/ε.']]],
+['randomized-optimization','Behaviour of randomized optimization algorithms.',[
+ ['Hill climbing stops at the first local optimum it reaches.',1,'Không láng giềng nào tốt hơn.'],
+ ['At very high temperature, simulated annealing behaves like a random walk.',1,'Gần như chấp nhận mọi bước.'],
+ ['Crossover in a GA implicitly assumes that nearby bits form useful building blocks.',1,'Locality của cách mã hóa.'],
+ ['MIMIC samples from a distribution over points whose fitness is above a threshold θ.',1,'Rồi nâng θ.'],
+ ['MIMIC ignores dependencies between variables.',0,'Nó học cây phụ thuộc bằng mutual information.'],
+ ['Random restart hill climbing is guaranteed to find the global optimum in a few restarts.',0,'Không có đảm bảo khi số lần hữu hạn.']]],
+['training-networks','Training deep networks and estimating uncertainty.',[
+ ['Momentum helps move along ravines and dampens oscillations.',1,'Cộng dồn hướng nhất quán.'],
+ ['A mini-batch gradient is an unbiased but noisy estimate of the full-batch gradient.',1,'Kỳ vọng bằng gradient đầy đủ.'],
+ ['Batch normalization guarantees the network will not overfit.',0,'Không có gì đảm bảo điều đó.'],
+ ['Dropout randomly disables units during training.',1,'Giống train một ensemble.'],
+ ['MC dropout estimates uncertainty by keeping dropout active at test time.',1,'Nhìn độ phân tán của nhiều lượt chạy.'],
+ ['A well-calibrated classifier is one with high accuracy.',0,'Calibration: độ tự tin khớp accuracy, không phải accuracy cao.']]],
+['adamw','Adam versus AdamW.',[
+ ['Adam\'s second-moment estimate tracks squared gradients separately for each parameter.',1,'v là trung bình trượt của g².'],
+ ['Adam\'s step size is roughly invariant to rescaling the gradient.',1,'m̂/√v̂ không đổi khi nhân g với hằng số.'],
+ ['In AdamW, the strength of weight decay depends on each parameter\'s gradient history.',0,'Đó là Adam + L2; AdamW co đều.'],
+ ['In AdamW, the decay term is scaled by the learning rate (including its schedule).',1,'θ ← θ − η(... + λθ).'],
+ ['For Adam, an L2 penalty in the loss and decoupled weight decay are equivalent.',0,'Chỉ tương đương với SGD thường.'],
+ ['Bias correction matters most during the first steps.',1,'1 − βᵗ gần 0 lúc đầu.']]],
+['information-theory','Entropy, mutual information and KL divergence.',[
+ ['For a fixed number of outcomes, entropy is maximized by the uniform distribution.',1,'log₂ n.'],
+ ['H(X, Y) ≤ H(X) + H(Y).',1,'Bằng nhau khi độc lập.'],
+ ['On average, conditioning on X can increase the entropy of Y: H(Y | X) > H(Y).',0,'Thông tin không bao giờ hại tính trung bình.'],
+ ['Mutual information is symmetric: I(X; Y) = I(Y; X).',1,'Định nghĩa đối xứng.'],
+ ['An optimal code gives shorter codewords to more probable symbols.',1,'Huffman.'],
+ ['KL(P ‖ Q) can be negative when Q is a better model than P.',0,'KL luôn ≥ 0.']]],
+['bayesian-learning','MAP, ML, MDL and the Bayes optimal classifier.',[
+ ['MDL prefers the hypothesis minimizing length(h) + length(D | h).',1,'MAP viết bằng bit.'],
+ ['With a uniform prior, the MAP hypothesis equals the ML hypothesis.',1,'Prior là hằng số.'],
+ ['The Bayes optimal classifier always outputs the prediction of the MAP hypothesis.',0,'Nó bỏ phiếu trên mọi giả thuyết; có thể khác MAP.'],
+ ['With noise-free data and a uniform prior, every consistent hypothesis has the same posterior.',1,'1/|VS|.'],
+ ['A prior stops mattering after a single observation.',0,'Prior chỉ bị lấn át dần khi dữ liệu tăng.'],
+ ['P(D | h) is the likelihood and P(h | D) the posterior.',1,'Đừng nhầm hai cái.']]],
+['bayesian-inference','Bayes networks and Naive Bayes.',[
+ ['The joint distribution of a Bayes net is the product of each node given its parents.',1,'Phân tích nhân tử.'],
+ ['Naive Bayes needs far fewer parameters than the full joint distribution.',1,'Tuyến tính theo số thuộc tính.'],
+ ['Naive Bayes probability estimates are always well calibrated.',0,'Thường quá tự tin vì đếm trùng bằng chứng.'],
+ ['Laplace smoothing prevents zero probabilities for unseen values.',1,'(đếm + 1)/(n + k).'],
+ ['Explaining away happens at a collider once the common effect is observed.',1,'A → B ← C.'],
+ ['Every edge in a Bayes net must represent a causal relationship.',0,'Cạnh chỉ mã hóa phụ thuộc có điều kiện.']]],
+['clustering','k-means, linkage methods and Kleinberg\'s theorem.',[
+ ['k-means locally minimizes the within-cluster sum of squared distances.',1,'Tối ưu địa phương.'],
+ ['Complete linkage tends to produce compact clusters of similar diameter.',1,'Dùng cặp xa nhất.'],
+ ['k-means reliably separates two interleaved half-moon shapes.',0,'Ô Voronoi lồi; cần single link hoặc spectral.'],
+ ['No clustering algorithm satisfies richness, scale invariance and consistency at once.',1,'Kleinberg.'],
+ ['Single-link clustering stopped at k clusters can be computed like Kruskal\'s MST algorithm.',1,'Thêm cạnh ngắn nhất.'],
+ ['k-means always finds the global optimum if run once with k-means++ initialization.',0,'k-means++ chỉ cho cận kỳ vọng O(log k).']]],
+['expectation-maximization','Properties of EM.',[
+ ['Each EM iteration never decreases the likelihood of the data.',1,'Đơn điệu.'],
+ ['EM is guaranteed to find the global maximum-likelihood parameters.',0,'Có thể kẹt cục bộ.'],
+ ['The E-step computes soft assignments (responsibilities).',1,'Kỳ vọng của biến ẩn.'],
+ ['The M-step re-estimates parameters using the soft assignments as weights.',1,'Trung bình có trọng số.'],
+ ['k-means behaves like EM with hard assignments.',1,'Người thắng lấy hết.'],
+ ['EM can only be applied to Gaussian mixtures.',0,'Mọi mô hình có biến ẩn tính được E và M.']]],
+['expectation-maximization','Gaussian mixture models in practice.',[
+ ['A GMM can give one point partial membership in several clusters.',1,'Gán mềm.'],
+ ['As equal spherical variances shrink to zero, EM for a GMM approaches k-means.',1,'Responsibility thành 0/1.'],
+ ['Adding more mixture components always improves held-out likelihood.',0,'Likelihood train tăng, held-out có thể giảm (overfit).'],
+ ['BIC adds a penalty proportional to the number of parameters to help choose K.',1,'p ln n.'],
+ ['A component can collapse onto a single point and make the likelihood unbounded.',1,'Cần sàn phương sai.'],
+ ['EM requires labeled data to compute responsibilities.',0,'Không giám sát.']]],
+['feature-selection','Search strategies for feature selection.',[
+ ['Forward selection starts with no features and adds them greedily.',1,'Leo đồi.'],
+ ['Backward elimination starts with all features and removes them.',1,'Ngược lại.'],
+ ['Exhaustive search over N features evaluates on the order of 2ᴺ subsets.',1,'Mỗi feature có/không.'],
+ ['Wrapper methods are usually faster than filter methods.',0,'Wrapper phải train learner mỗi lần.'],
+ ['Filters can rank features by information gain with the label.',1,'Ví dụ phổ biến.'],
+ ['Finding the optimal subset is easy because feature quality is additive.',0,'Tương tác làm nó NP-hard.']]],
+['feature-transformation','PCA, ICA, RP and LDA.',[
+ ['Random projection approximately preserves pairwise distances.',1,'Johnson–Lindenstrauss.'],
+ ['Random projection usually needs more dimensions than PCA for similar quality.',1,'Không chọn hướng tốt nhất.'],
+ ['ICA orders its components by explained variance.',0,'ICA không có thứ tự tự nhiên.'],
+ ['LDA uses class labels to find its projection.',1,'Có giám sát.'],
+ ['PCA both maximizes retained variance and minimizes squared reconstruction error.',1,'Hai mặt của cùng một bài toán.'],
+ ['PCA components are statistically independent.',0,'Chỉ không tương quan; độc lập là mục tiêu của ICA.']]],
+['manifold-learning','Nonlinear embeddings.',[
+ ['The axes of a t-SNE plot have no fixed meaning.',1,'Chỉ giữ láng giềng.'],
+ ['t-SNE uses a heavy-tailed Student-t kernel in the low-dimensional space.',1,'Giảm crowding.'],
+ ['LLE preserves the weights that reconstruct each point from its neighbors.',1,'Hình học cục bộ.'],
+ ['Isomap is a linear method like PCA.',0,'Dùng khoảng cách geodesic: phi tuyến.'],
+ ['Classical MDS on Euclidean distances gives the same embedding as PCA.',1,'Sai khác phép quay/dấu.'],
+ ['t-SNE preserves global distances between far-apart clusters.',0,'Khoảng cách giữa cụm không có nghĩa.']]],
+['mdps','Value iteration, policy iteration and optimality.',[
+ ['Value iteration converges because the Bellman operator is a contraction when γ < 1.',1,'Hệ số γ.'],
+ ['Policy iteration converges in a finite number of iterations.',1,'Số policy hữu hạn, không tệ đi.'],
+ ['Every MDP has exactly one optimal policy.',0,'U* duy nhất nhưng policy có thể hòa.'],
+ ['The optimal value function U* is unique.',1,'Điểm bất động duy nhất.'],
+ ['The greedy policy can stop changing before the values have fully converged.',1,'Thường xảy ra.'],
+ ['Multiplying every reward by a positive constant changes the optimal policy.',0,'Chỉ co giãn giá trị.']]],
+['q-learning','Q-learning and temporal-difference learning.',[
+ ['Q-learning can learn Q* while following an exploratory behaviour policy.',1,'Off-policy.'],
+ ['Running ε-greedy with ε = 0 from the start guarantees convergence to Q*.',0,'Không khám phá thì có cặp (s,a) không bao giờ được thử.'],
+ ['Optimistic initial Q-values encourage exploration.',1,'Hành động chưa thử trông hấp dẫn.'],
+ ['Q-learning needs a model of the transition probabilities.',0,'Không mô hình.'],
+ ['TD methods bootstrap: they update estimates from other current estimates.',1,'Đích dùng Q(s′,·).'],
+ ['Convergence guarantees require learning rates with Σα = ∞ and Σα² < ∞.',1,'Ví dụ α = 1/t.']]],
+['game-theory','Zero-sum games, mixed strategies and Nash equilibria.',[
+ ['In two-player zero-sum games with mixed strategies, minimax equals maximin.',1,'Von Neumann.'],
+ ['Every finite game has at least one Nash equilibrium, possibly in mixed strategies.',1,'Nash 1950.'],
+ ['A Nash equilibrium maximizes the total payoff of the players.',0,'Song đề tù nhân là phản ví dụ.'],
+ ['Matching pennies has no pure-strategy Nash equilibrium.',1,'Chỉ có (½, ½).'],
+ ['A strictly dominated strategy can be part of a Nash equilibrium.',0,'Không bao giờ là phản ứng tốt nhất.'],
+ ['In a mixed equilibrium, each player\'s probabilities make the opponent indifferent.',1,'Điều kiện bàng quan.']]],
+['game-theory','Repeated and stochastic games.',[
+ ['Stochastic games generalize MDPs to multiple agents.',1,'Mỗi trạng thái là một trò chơi ma trận.'],
+ ['Minimax-Q converges in zero-sum stochastic games.',1,'Vẫn là ánh xạ co.'],
+ ['Nash-Q has general convergence guarantees in general-sum games.',0,'Nói chung không hội tụ.'],
+ ['In a finitely repeated prisoner\'s dilemma with a known last round, backward induction predicts defection every round.',1,'Tháo dần từ ván cuối.'],
+ ['With sufficiently patient players, any feasible payoff above the minmax values can be sustained in an infinitely repeated game.',1,'Folk theorem.'],
+ ['Grim trigger is the only strategy that can sustain cooperation.',0,'Tit-for-tat, Pavlov… cũng được.']]],
+['rainbow-dqn','DQN and its extensions.',[
+ ['Experience replay breaks correlations between consecutive samples.',1,'Lấy mẫu ngẫu nhiên từ bộ đệm.'],
+ ['A target network keeps the bootstrap target fixed for a while, stabilizing training.',1,'θ⁻ cập nhật chậm.'],
+ ['Double DQN selects the next action with the online network and evaluates it with the target network.',1,'Giảm ước lượng quá cao.'],
+ ['Prioritized replay samples transitions with large TD error more often.',1,'∝ |δ|^α.'],
+ ['The dueling architecture changes the formula of the learning target.',0,'Nó đổi kiến trúc mạng, không đổi đích.'],
+ ['In the Rainbow ablation, removing the dueling head hurt performance the most.',0,'PER và n-step quan trọng nhất.']]],
+['rainbow-dqn','More on Rainbow components.',[
+ ['n-step returns propagate reward faster at the cost of more variance.',1,'Nhiều phần thưởng thật trong đích.'],
+ ['C51 predicts a distribution over returns instead of only its mean.',1,'51 nguyên tử.'],
+ ['Noisy nets replace ε-greedy with learned, state-dependent parameter noise.',1,'σ được học.'],
+ ['The "deadly triad" is function approximation, bootstrapping and off-policy learning.',1,'Ba thứ gây bất ổn.'],
+ ['Distributional agents choose actions by the most likely return atom.',0,'Vẫn chọn theo kỳ vọng Σ zᵢpᵢ.'],
+ ['Experience replay makes DQN an on-policy method.',0,'Dữ liệu cũ từ policy cũ → off-policy.']]]
+];
+const MCA=MSQ.map((m,i)=>[MSQ_LES[i],m[1],m[2]]).concat(MCA_NEW); const MCA_KEY=MCA.map((_,i)=>i);
+if(typeof PS2!=='undefined'){const T2L={'Decision Trees':'decision-trees','Bayesian Inference':'bayesian-inference','Bayesian Learning':'bayesian-learning','Clustering':'clustering','Computational Learning Theory':'learning-theory','Deconstructing AdamW':'adamw','Ensemble Methods':'boosting','Feature Selection':'feature-selection','Feature Transformation':'feature-transformation','Game Theory Continued':'game-theory','Game Theory':'game-theory','Horizon of Variants':'rainbow-dqn','Information Theory':'information-theory','Instance-Based Learning':'nearest-neighbors','Kernel SVMs':'svm','Manifold Learning':'manifold-learning','Markov Decision Processes':'mdps','Neural Networks':'neural-networks','Randomized Optimization':'randomized-optimization','Regression & Classification':'regression','Reinforcement Learning':'q-learning','VC Dimensions':'learning-theory'};
+  PS2.forEach((p,k)=>{MCA.push([T2L[p.tag]||'what-is-ml','<span class="tag">Problem set · Part 2</span> '+p.q,p.opts]); MCA_KEY.push('ps'+k)})}
+const MCA_UNIT=id=>{const l=LESSONS.find(x=>x.id===id); return l?l.mod:''};
+
+(function(){const s=document.createElement('style'); s.textContent=`
+.mca-mode{display:flex;gap:6px;flex-wrap:wrap;margin:.4rem 0 1rem}
+.mca-q{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;margin:14px 0}
+.mca-q .meta{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);letter-spacing:.04em;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.mca-q .meta a{color:var(--accent)}
+.mca-q .sc{font-weight:600;font-size:1.02rem;margin:.4rem 0 .7rem}
+.mca-q .res{margin-top:.7rem;font-size:.92rem}
+.mca-score{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface);margin:1rem 0}
+.mca-score .big{font-family:var(--f-display);font-size:2rem;font-weight:700}
+.mca-score ul{margin:.4rem 0 0;padding-left:1.1rem}
+.mca-bar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;margin:1.2rem 0;pointer-events:none}
+.mca-bar>*{pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+`; document.head.appendChild(s)})();
+
+function mcaCard(host,idx,opt){/* opt: {exam, onCheck} → trả về {grade()} */
+  const [lid,sc,ops]=MCA[idx]; const l=LESSONS.find(x=>x.id===lid);
+  const order=opt.shuffle?ops.map((_,j)=>j).sort(()=>Math.random()-0.5):ops.map((_,j)=>j);
+  const c=h('div',{class:'mca-q'}); c.innerHTML='<div class="meta"><span>'+(opt.num||('#'+(idx+1)))+' · SELECT ALL THAT APPLY</span>'+(l?'<a href="#'+lid+'">'+l.title+'</a>':'')+'</div><div class="sc">'+sc+'</div>';
+  const box=h('div',{class:'ms-opts'}); const sel=new Set();
+  const bs=order.map(j=>{const b=h('button',{type:'button',class:'ms-opt','aria-pressed':'false'},'<span class="bx">✓</span><span class="tx">'+ops[j][0]+'</span>'); b.addEventListener('click',()=>{if(b.disabled) return; sel.has(j)?sel.delete(j):sel.add(j); b.setAttribute('aria-pressed',sel.has(j))}); box.appendChild(b); return [b,j]});
+  c.appendChild(box); const row=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'}); c.appendChild(row); const res=h('div',{class:'res',hidden:''}); c.appendChild(res);
+  let graded=null;
+  function grade(){ if(graded) return graded; let good=0;
+    bs.forEach(([b,j])=>{const [t,ok,why]=ops[j]; const ch=sel.has(j); b.disabled=true;
+      if(ch&&ok) b.classList.add('right'); else if(ch&&!ok) b.classList.add('wrong'); else if(!ch&&ok) b.classList.add('missed');
+      if(ch===!!ok) good++; $('.tx',b).innerHTML='<span class="vt '+(ok?'yes':'no')+'">'+(ok?'TRUE':'FALSE')+'</span>'+t+'<span class="why2">'+why+'</span>'});
+    const all=good===ops.length; res.hidden=false; res.innerHTML=all?'<b class="ok">Đúng trọn vẹn.</b>':'<b class="no">Đúng '+good+'/'+ops.length+' phương án.</b> Viền xanh đứt nét = phương án đúng mà bạn bỏ sót.';
+    Store.d.mca=Store.d.mca||{}; Store.d.mca[MCA_KEY[idx]]=all?1:0; Store.save(); row.remove(); graded={good,all,n:ops.length,lid}; opt.onCheck&&opt.onCheck(graded); return graded}
+  if(!opt.exam){btn(row,'Kiểm tra',grade,'pri sm')}
+  host.appendChild(c); return {grade}}
+
+L({id:'msq',mod:'review',title:'Luyện đề MCA',page:true,lede:'Final exam chỉ có câu hỏi chọn nhiều đáp án (MCA) giống Part 2 của problem set. Trang này có '+MCA.length+' tình huống phủ cả 24 bài (bản riêng có thêm 22 câu Part 2 của problem set), mỗi câu 6 phát biểu để tự xét đúng/sai. Đề tiếng Anh như lúc thi, giải thích tiếng Việt.',
+html:`<div class="key"><div class="eyebrow">Cách làm câu MCA</div><p>Xét <b>từng phát biểu như một câu đúng/sai độc lập</b>; đừng đoán theo số lượng đáp án. Các từ tuyệt đối (<i>always, never, guarantees, only, cannot, exactly</i>) thường là bẫy. Với mỗi phát biểu, hỏi: <b>cơ chế nào làm nó đúng?</b> Nếu không nêu được cơ chế, đừng chọn. Sau khi chấm, đọc giải thích của <b>cả phương án bạn làm đúng</b>.</p></div>
+<div class="mca-mode" id="mcaMode"></div><div id="mcaTools"></div><div id="mcaBody"></div>`,
+render(body){Store.d.mca=Store.d.mca||{}; let mode='practice', unit='all', onlyWrong=false, examN=15;
+  const U={all:'Tất cả',sl:'Unit 1',ro:'Unit 2',ul:'Unit 3',rl:'Unit 4'};
+  const mm=$('#mcaMode',body), tools=$('#mcaTools',body), out=$('#mcaBody',body);
+  function stat(){let d=0,o=0; MCA.forEach((_,i)=>{const v=Store.d.mca[MCA_KEY[i]]; if(v!=null){d++; o+=v}}); return {d,o}}
+  function drawMode(){mm.innerHTML=''; const c=h('div',{class:'chipsel'}); [['practice','Luyện tập'],['exam','Thi thử']].forEach(([k,t])=>{const b=h('button',{type:'button',class:mode===k?'on':''},t); b.addEventListener('click',()=>{mode=k; drawMode(); draw()}); c.appendChild(b)}); mm.appendChild(c)}
+  function pool(){return MCA.map((_,i)=>i).filter(i=>(unit==='all'||MCA_UNIT(MCA[i][0])===unit)&&(!onlyWrong||Store.d.mca[MCA_KEY[i]]!==1))}
+  function toolsHtml(extra){const s=stat(); tools.innerHTML='<div class="rv-tools"><div class="chipsel" id="mcU">'+Object.keys(U).map(k=>'<button type="button" data-u="'+k+'" class="'+(unit===k?'on':'')+'">'+U[k]+'</button>').join('')+'</div></div>'+extra+'<p class="hint" id="mcaStat">Đã làm '+s.d+' / '+MCA.length+' câu · đúng trọn vẹn '+s.o+'.</p>';
+    $$('#mcU button',tools).forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.u; draw()}))}
+  const upd=()=>{const s=stat(), e=$('#mcaStat',tools); if(e) e.textContent='Đã làm '+s.d+' / '+MCA.length+' câu · đúng trọn vẹn '+s.o+'.'};
+  function draw(){out.innerHTML='';
+    if(mode==='practice'){toolsHtml('<label class="hint" style="display:flex;gap:6px;align-items:center;margin:.3rem 0"><input type="checkbox" id="mcW" '+(onlyWrong?'checked':'')+'> Chỉ hiện câu chưa đúng trọn vẹn</label>');
+      $('#mcW',tools).addEventListener('change',e=>{onlyWrong=e.target.checked; draw()});
+      const p=pool(); if(!p.length){out.innerHTML='<p class="hint">Không còn câu nào trong nhóm này. Tốt lắm!</p>'; return}
+      p.forEach(i=>mcaCard(out,i,{onCheck:upd})); return}
+    toolsHtml('<div class="rv-tools" style="margin-top:.4rem"><span class="hint">Số câu:</span><div class="chipsel" id="mcN">'+[10,15,25].map(n=>'<button type="button" data-n="'+n+'" class="'+(examN===n?'on':'')+'">'+n+'</button>').join('')+'</div></div>');
+    $$('#mcN button',tools).forEach(b=>b.addEventListener('click',()=>{examN=+b.dataset.n; draw()}));
+    const st=h('div'); out.appendChild(st); btn(st,'Bắt đầu đề mới ('+Math.min(examN,pool().length)+' câu, đảo thứ tự phương án)',startExam,'pri')}
+  function startExam(){out.innerHTML=''; const p=pool().sort(()=>Math.random()-0.5).slice(0,examN); const t0=Date.now();
+    const info=h('p',{class:'hint'},'Chọn mọi phương án đúng ở từng câu, xong hết rồi bấm <b>Nộp bài</b> ở cuối. Gợi ý thời gian: khoảng 1.5 phút mỗi câu.'); out.appendChild(info);
+    const cards=p.map((i,k)=>mcaCard(out,i,{exam:true,shuffle:true,num:'Câu '+(k+1)+'/'+p.length}));
+    const bar=h('div',{class:'mca-bar'}); out.appendChild(bar);
+    btn(bar,'Nộp bài',()=>{const gs=cards.map(c=>c.grade()); bar.remove(); const opts=gs.reduce((s,g)=>s+g.good,0), tot=gs.reduce((s,g)=>s+g.n,0), full=gs.filter(g=>g.all).length; const mins=Math.round((Date.now()-t0)/60000);
+      const weak={}; gs.forEach(g=>{if(!g.all) weak[g.lid]=(weak[g.lid]||0)+1});
+      const sc=h('div',{class:'mca-score'}); sc.innerHTML='<div class="eyebrow">Kết quả</div><div class="big">'+Math.round(opts/tot*100)+'%</div><p>Đúng '+opts+'/'+tot+' phương án · '+full+'/'+gs.length+' câu đúng trọn vẹn · '+mins+' phút.</p>'+(Object.keys(weak).length?'<p><b>Nên đọc lại:</b></p><ul>'+Object.entries(weak).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const l=LESSONS.find(x=>x.id===id); return '<li><a href="#'+id+'">'+(l?l.title:id)+'</a> · sai '+n+' câu</li>'}).join('')+'</ul>':'<p>Không sai câu nào. Xuất sắc!</p>');
+      out.insertBefore(sc,out.firstChild); const again=h('div'); sc.appendChild(again); btn(again,'Làm đề mới',startExam,'sm'); upd(); window.scrollTo({top:out.getBoundingClientRect().top+window.scrollY-80})},'pri')}
+  drawMode(); draw()}});
 
 /* ===================== ĐÚNG HAY SAI? (luyện Part Two) ===================== */
 const TF=[
@@ -4925,8 +5202,8 @@ render(body){const top=$('#spTop',body), rate=$('#spRate',body), plan=$('#spPlan
   drawRate(); drawPlan()}});
 
 /* ---------- order review pages + home buttons ---------- */
-(function(){const want=['big-picture','study-plan','teach-back','confusable-pairs','msq','drills','true-false','flashcards','problem-set','connections','formulas','practice-exam','review-mistakes','glossary','resources']; const rev=want.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean); const rest=LESSONS.filter(l=>!rev.includes(l)); LESSONS.length=0; rest.concat(rev).forEach(l=>LESSONS.push(l));
-  const _rh=renderHome; renderHome=function(){_rh(); const rowEl=$('.hero .row'); if(rowEl){const box=h('div',{class:'key',style:'margin-top:18px'}); box.innerHTML='<div class="eyebrow">Ôn thi cuối kỳ</div><p>Bắt đầu từ <a href="#study-plan"><b>Lộ trình ôn thi</b></a>: nhập ngày thi, tự đánh giá, rồi làm theo lịch. Hiểu nhanh: <a href="#big-picture">Bức tranh toàn cảnh</a> · <a href="#teach-back">Giảng lại</a> · <a href="#confusable-pairs">Cặp dễ nhầm</a>. Kiểu đề: <a href="#msq">Chọn nhiều đáp án</a>. Công cụ: <a href="#drills">Luyện tính tay</a> · <a href="#true-false">Đúng hay sai?</a> · <a href="#flashcards">Thẻ ghi nhớ</a>.</p>'; rowEl.parentNode.insertBefore(box,rowEl.nextSibling)}}})();
+(function(){const want=['msq','big-picture','study-plan','teach-back','confusable-pairs','drills','true-false','flashcards','problem-set','connections','formulas','practice-exam','review-mistakes','glossary','resources']; const rev=want.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean); const rest=LESSONS.filter(l=>!rev.includes(l)); LESSONS.length=0; rest.concat(rev).forEach(l=>LESSONS.push(l));
+  const _rh=renderHome; renderHome=function(){_rh(); const rowEl=$('.hero .row'); if(rowEl){const box=h('div',{class:'key',style:'margin-top:18px'}); box.innerHTML='<div class="eyebrow">Ôn thi cuối kỳ</div><p><b>Final exam chỉ có câu MCA (chọn nhiều đáp án).</b> Luyện chính ở <a href="#msq"><b>Luyện đề MCA</b></a> (có chế độ thi thử) và <a href="#problem-set">Part 2 của problem set</a>; <a href="#true-false">Đúng hay sai?</a> luyện cùng kỹ năng. Lên lịch ở <a href="#study-plan"><b>Lộ trình ôn thi</b></a>: nhập ngày thi, tự đánh giá, rồi làm theo lịch. Hiểu nhanh: <a href="#big-picture">Bức tranh toàn cảnh</a> · <a href="#teach-back">Giảng lại</a> · <a href="#confusable-pairs">Cặp dễ nhầm</a>. Công cụ: <a href="#drills">Luyện tính tay</a> · <a href="#true-false">Đúng hay sai?</a> · <a href="#flashcards">Thẻ ghi nhớ</a>.</p>'; rowEl.parentNode.insertBefore(box,rowEl.nextSibling)}}})();
 
 /* ===================== EN ⇄ VI + GIẢI THÍCH KÝ HIỆU ===================== */
 const I18N_BLOCK=new Set(['P','LI','H1','H2','H3','H4','FIGCAPTION','TD','TH','SUMMARY','DT','DD','LABEL','BLOCKQUOTE']);
